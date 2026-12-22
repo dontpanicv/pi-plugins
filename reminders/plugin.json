@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "vojtech.reminders",
+	"version": "0.1.0",
+	"title": "Reminders",
+	"description": "Agents wake themselves up later: in some minutes or at a time of day, with a note to themselves."
+}

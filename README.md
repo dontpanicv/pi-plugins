@@ -1,0 +1,14 @@
+# Plugins for Pi Roam
+
+| Plugin | What it does |
+| --- | --- |
+| [reminders](reminders/) | Agents wake themselves up later: "wake up in 10 minutes", "check again at 22:00". |
+| [credentials](credentials/) | Agents ask for a password or token in a private form and use it in commands without seeing it. |
+| [pipes-ci](pipes-ci/) | The CI runs of one GitHub repository beside a project's sessions. Made for one repository: change it in `own.ts`. |
+
+Each folder is a plugin of its own. Clone this repository and install the ones you want into a running Pi:
+
+```sh
+pi-roam plugin install ./reminders
+pi-roam plugin install ./credentials
+```

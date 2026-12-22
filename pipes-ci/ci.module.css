@@ -1,0 +1,148 @@
+/* The CI pane's rows and the outcome marks. Elanor's tokens only. */
+
+.pane {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-large);
+	min-block-size: 0;
+	overflow-y: auto;
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.heading {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-label);
+}
+
+.list,
+.jobs {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.run,
+.job {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+	border-radius: var(--semantic-dimension-radius-medium);
+	color: var(--semantic-color-text-primary);
+	text-decoration: none;
+}
+
+.run {
+	align-items: flex-start;
+	padding: var(--semantic-dimension-space-padding-small);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.job {
+	align-items: center;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.jobs {
+	padding-inline-start: calc(var(--semantic-dimension-size-icon-small) + var(--semantic-dimension-space-gap-small));
+}
+
+.run:hover,
+.job:hover {
+	background: var(--semantic-color-background-fill-ghost-hover);
+}
+
+.words {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.title,
+.branch {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.facts {
+	display: flex;
+	column-gap: var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.facts > span {
+	flex: none;
+}
+
+.facts > .branch {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
+.time,
+.empty {
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.empty {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	block-size: 1lh;
+	inline-size: var(--semantic-dimension-size-icon-small);
+	color: var(--semantic-color-icon-secondary);
+}
+
+.mark svg {
+	block-size: var(--semantic-dimension-size-icon-small);
+	inline-size: var(--semantic-dimension-size-icon-small);
+}
+
+.mark[data-outcome="passed"] {
+	color: var(--semantic-color-icon-positive);
+}
+
+.mark[data-outcome="failed"] {
+	color: var(--semantic-color-icon-negative);
+}
+
+.mark[data-outcome="running"] {
+	color: var(--semantic-color-icon-information);
+}
+
+.dot {
+	block-size: 0.5rem;
+	inline-size: 0.5rem;
+	border: var(--semantic-dimension-border-width-medium) solid currentcolor;
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+.mark[data-outcome="running"] .dot {
+	background: currentcolor;
+	animation: running 1.6s ease-in-out infinite;
+}
+
+@keyframes running {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mark[data-outcome="running"] .dot {
+		animation: none;
+	}
+}
