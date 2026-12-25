@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "vojtech.spaces",
+	"version": "0.1.0",
+	"title": "Spaces",
+	"description": "A Space is a session that runs work instead of doing it: tell it what needs doing and it starts a session (a thread) beside it for each task, tracks them and reports back. Modelled on Claude's Projects and Amp's Spaces."
+}
