@@ -1,0 +1,171 @@
+/* The limits' row and its words (limits-row.tsx). Elanor's tokens; a limit used too fast takes a lighter step
+ * of the warning's own yellow, whose semantic colours are too brown for a thin line. */
+
+.row {
+	display: flex;
+	flex: none;
+	gap: var(--semantic-dimension-space-gap-large);
+	align-items: center;
+	box-sizing: border-box;
+	/* As tall as the controls' row under it. */
+	block-size: var(--semantic-dimension-size-small);
+	margin: 0;
+	padding: 0;
+	/* The marks stand under the rows' icons, as the Pi mark does in its button. */
+	padding-inline: calc((var(--semantic-dimension-size-small) - 1rem) / 2);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: none;
+	color: var(--semantic-color-icon-secondary);
+	cursor: default;
+}
+
+.row:focus-visible {
+	outline: var(--semantic-dimension-border-width-medium) solid var(--semantic-color-border-information);
+}
+
+.row[data-compact] {
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	align-items: stretch;
+	inline-size: var(--semantic-dimension-size-small);
+	block-size: auto;
+	padding: 4px 2px;
+}
+
+.subscription {
+	display: flex;
+	flex: 1 1 0;
+	gap: var(--semantic-dimension-space-gap-small);
+	align-items: center;
+	min-inline-size: 0;
+}
+
+.subscription[data-stale] {
+	opacity: 0.5;
+}
+
+.bars {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 4px;
+	min-inline-size: 0;
+}
+
+.bar {
+	position: relative;
+	display: block;
+	block-size: 3px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: color-mix(in srgb, var(--semantic-color-icon-secondary) 18%, transparent);
+}
+
+.fill,
+.missing,
+.notch {
+	position: absolute;
+	inset-block: 0;
+	border-radius: inherit;
+}
+
+.fill {
+	inset-inline-start: 0;
+	inline-size: var(--left);
+	background: color-mix(in srgb, var(--semantic-color-icon-secondary) 70%, transparent);
+	transition: inline-size 400ms ease-out;
+}
+
+.bar[data-low] > .fill {
+	background: var(--semantic-color-icon-negative);
+}
+
+/* From what is left to what should be. */
+.missing {
+	inset-inline-start: var(--left);
+	inline-size: calc(var(--time) - var(--left));
+	border-radius: 0;
+	background: var(--primitive-color-cream-yellow-400);
+}
+
+.notch {
+	inset-block: -1px;
+	inset-inline-start: clamp(0px, calc(var(--time) - 1px), calc(100% - 2px));
+	inline-size: 2px;
+	background: var(--semantic-color-icon-primary);
+}
+
+.details {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-large);
+	inline-size: 15rem;
+}
+
+.section,
+.limit {
+	display: flex;
+	flex-direction: column;
+}
+
+.section {
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.limit {
+	gap: var(--semantic-dimension-space-gap-x-small);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.name {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+	align-items: center;
+	margin: 0;
+	font: var(--semantic-typography-ui-label);
+}
+
+.line {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-medium);
+	justify-content: space-between;
+	font-variant-numeric: tabular-nums;
+}
+
+.limit > .bar {
+	block-size: 4px;
+	margin-block: 3px;
+}
+
+.facts,
+.error {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.facts[data-standing="over"],
+.facts > [data-standing="over"] {
+	color: var(--semantic-color-text-warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fill {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.bar {
+		border: 1px solid CanvasText;
+	}
+
+	.fill,
+	.notch {
+		background: CanvasText;
+	}
+
+	.missing {
+		background: Mark;
+	}
+}

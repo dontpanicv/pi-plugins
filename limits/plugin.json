@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "vojtech.limits",
+	"version": "0.1.0",
+	"title": "Limits",
+	"description": "What is left of the Claude subscriptions Pi is signed in to, and whether it will last, as thin bars at the foot of the sidebar."
+}

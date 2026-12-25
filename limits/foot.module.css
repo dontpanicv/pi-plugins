@@ -1,0 +1,139 @@
+/* The sidebar's foot (foot.tsx): the limits' row and Pi Roam's controls under one rule. The controls' measures are
+ * those of Pi Roam's own foot (its `coding.module.css` and `rail.module.css`); the rail's insets (`--rail-…`) are
+ * inherited from it. Elanor's tokens. */
+
+.foot {
+	--foot-inset: calc(
+		var(--rail-inset) -
+		(var(--semantic-dimension-size-small) - var(--semantic-dimension-size-icon)) /
+		2
+	);
+	--foot-start: calc(var(--foot-inset) + var(--rail-row-end));
+	--foot-end: calc(var(--foot-inset) + var(--rail-row-end));
+
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block: var(--semantic-dimension-space-padding-medium) 0;
+	padding-inline: var(--foot-start) var(--foot-end);
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.foot:not([data-frame="drawer"]) {
+	--foot-start: calc(var(--foot-inset) + var(--rail-row-start));
+
+	padding-block-start: var(--semantic-dimension-space-padding-x-large);
+}
+
+.foot[data-frame="compact"] {
+	--foot-end: var(--foot-start);
+}
+
+.foot[data-frame="drawer"] {
+	--foot-end: calc(var(--rail-inset) + var(--semantic-dimension-space-gap-small));
+}
+
+.controls {
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+
+	justify-content: flex-end;
+}
+
+.foot[data-frame="drawer"] .controls {
+	flex-wrap: wrap;
+}
+
+/* The hover and pressed fills keep one square; only the hit target grows on a phone. */
+.controls > [data-icon-button]::before {
+	inline-size: var(--semantic-dimension-size-small);
+	block-size: var(--semantic-dimension-size-small);
+}
+
+.controls > [data-icon-button][aria-pressed="true"]::before {
+	border: var(--semantic-dimension-border-width-default) solid var(--toggle-edge, transparent);
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+@media (prefers-contrast: more) {
+	.controls > [aria-pressed="true"] {
+		--toggle-edge: var(--semantic-color-border-primary);
+	}
+}
+
+@media (forced-colors: active) {
+	.controls > [aria-pressed="true"] {
+		--toggle-edge: Highlight;
+	}
+}
+
+@media (width < 48rem) {
+	.controls > [data-icon-button] {
+		block-size: var(--semantic-dimension-size-medium);
+		inline-size: var(--semantic-dimension-size-medium);
+	}
+}
+
+.mark,
+.collapse {
+	inline-size: var(--semantic-dimension-size-small);
+	block-size: var(--semantic-dimension-size-small);
+}
+
+.mark {
+	display: grid;
+	flex: none;
+	place-items: center;
+	color: var(--semantic-color-icon-primary);
+}
+
+.mark > svg {
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+}
+
+.foot[data-frame="drawer"] .mark {
+	margin-inline-end: auto;
+}
+
+.foot[data-frame="compact"] .mark {
+	margin-block-start: calc(var(--semantic-dimension-space-gap-medium) - var(--semantic-dimension-space-gap-small));
+}
+
+.collapse {
+	margin: 0;
+}
+
+.foot[data-frame="sidebar"] .collapse {
+	margin-inline: calc(var(--semantic-dimension-space-gap-medium) - var(--semantic-dimension-space-gap-small)) auto;
+}
+
+.collapse[aria-expanded="false"]:not(:active) {
+	background: var(--semantic-color-background-fill-ghost-neutral);
+}
+
+@media (hover: hover) {
+	.collapse[aria-expanded="false"]:hover:not(:active) {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.inboxGlyph {
+	position: relative;
+	display: inline-flex;
+}
+
+.inboxDot {
+	position: absolute;
+	inset-block-start: var(--semantic-dimension-border-width-small);
+	inset-inline-end: var(--semantic-dimension-border-width-small);
+	inline-size: var(--semantic-dimension-space-padding-small);
+	block-size: var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-icon-information);
+	/* `--glass-window`: the rail's fill where the Glass plugin is on. */
+	box-shadow: 0 0 0 var(--semantic-dimension-border-width-medium)
+		var(--glass-window, var(--semantic-color-background-canvas));
+	pointer-events: none;
+}
