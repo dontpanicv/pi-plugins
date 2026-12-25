@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "vojtech.memory",
-	"version": "0.2.0",
+	"version": "0.1.0",
 	"title": "Memory",
 	"description": "Agents remember across the sessions of a project, as Claude does: notes in files, with a MEMORY.md index every session starts from.",
 	"icon": "memory"
