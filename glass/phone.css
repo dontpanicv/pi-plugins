@@ -1,0 +1,38 @@
+/* A phone's strip of a session's views: the panel's pills, in a row of its own under the title bar. */
+
+:root [data-coding-strip] {
+	--edge: var(--glass-line);
+
+	gap: 4px;
+	padding-block: 6px;
+	padding-inline: 8px;
+	background: transparent;
+}
+
+:root [data-coding-strip] > [role="tablist"] {
+	padding: 2px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+:root [data-coding-strip-views] {
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+:root [data-coding-strip] [data-coding-chip] {
+	block-size: 2rem;
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+:root [data-coding-strip] [data-coding-chip][data-active] {
+	background: var(--glass-raised);
+	box-shadow: var(--glass-shadow-raised);
+}
+
+:root [data-coding-strip] [data-coding-chip][data-coding-chip]::before {
+	border: 0;
+}
+
+:root [data-coding-strip] [data-coding-chip] [role="tab"]:focus-visible {
+	border-radius: inherit;
+}

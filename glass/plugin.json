@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "vojtech.glass",
+	"version": "0.1.0",
+	"title": "Glass",
+	"description": "Another look for the whole page: a quiet sidebar, the work on one inset panel, pill tabs and floating glass, in light and dark."
+}

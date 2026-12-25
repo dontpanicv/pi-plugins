@@ -1,0 +1,13 @@
+/* Home: its apps' tiles raised off the page. */
+
+:root [class*="_app_tile_tile"] {
+	border-color: transparent;
+	border-radius: 14px;
+	background: var(--glass-raised);
+	box-shadow: var(--glass-shadow-raised);
+}
+
+:root [class*="_app_tile_tile"]:hover {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--glass-raised) 96%, var(--semantic-color-text-primary));
+}

@@ -1,0 +1,98 @@
+/* The work on one panel inset in the window, and its tabs as pills in a track. The window's top row (the chrome's, which
+ * the panel's tabs share) is the panel's first row: it moves down with the panel's edge. */
+
+/* The row's height: a desktop app's own title bar where that is taller. */
+:root [data-frame][data-bar="row"]:has([data-coding-app="desktop"]) {
+	--title-row-block-size: max(44px, var(--titlebar-area-height, 2.75rem));
+}
+
+:root [data-frame]:has([data-coding-app="desktop"]) > header[data-top-bar="row"] {
+	margin-block-start: var(--glass-gap);
+	padding-right: calc(var(--glass-gap) + 16px);
+}
+
+[data-coding-app="desktop"] > main {
+	overflow: clip;
+	margin-block: var(--glass-gap);
+	margin-inline-end: var(--glass-gap);
+	border-radius: var(--glass-radius);
+	background: var(--semantic-color-background-canvas);
+	box-shadow: var(--glass-shadow-panel);
+}
+
+/* A group's band: the panel's own fill with a faint hairline at its foot. */
+:root [data-pane-tabs] {
+	--tab-height: 1.875rem;
+	--tab-edge: var(--glass-line);
+
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 2.75rem;
+	background: transparent;
+}
+
+:root [data-title-row="up"] [data-pane-tabs][data-top-band] {
+	padding-block-start: 0;
+}
+
+/* The track the tabs stand in. */
+:root [data-pane-tabs] > [data-orientation] {
+	margin-inline-start: 8px;
+	padding: 2px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+:root [data-pane-tabs] > [data-orientation] > * {
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+:root [data-pane-tab] {
+	--pane-inset: 12px;
+
+	block-size: 1.625rem;
+	border-radius: var(--semantic-dimension-radius-full);
+	transition:
+		color var(--semantic-transition-feedback),
+		background-color var(--semantic-transition-feedback);
+}
+
+:root [data-pane-tab][data-active] {
+	background: var(--glass-raised);
+	box-shadow: var(--glass-shadow-raised);
+}
+
+/* A hairline only between two tabs at rest. */
+:root [data-pane-tab][data-pane-tab]::before {
+	inset-block: 27%;
+	inset-inline: 0 auto;
+	border: 0;
+	border-inline-start: 1px solid transparent;
+}
+
+:root [data-pane-tab]:not([data-active], :hover) + [data-pane-tab]:not([data-active], :hover)::before {
+	border-inline-start-color: var(--semantic-color-border-primary);
+	opacity: 0.4;
+}
+
+@media (hover: hover) {
+	:root [data-pane-tab]:hover:not([data-active]) {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+/* ⋯ level with the tabs. */
+:root [data-pane-tabs] > [data-pane-group-menu][data-pane-group-menu][data-pane-group-menu] {
+	margin-block: 0;
+}
+
+/* The page's name, where the row shows it, as quiet as the tabs. */
+[data-top-bar="row"] [data-title-bar-slot="title"] :is(h1, h2) {
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+/* Between split panes, a hairline as faint as the bands'. */
+:root [data-pane-divider]:not(:hover, :focus-visible) {
+	background: var(--glass-line);
+}

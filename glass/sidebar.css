@@ -1,0 +1,92 @@
+/* The coding app's rail: no edge and no fill of its own, it lies on the window beside the panel. On a phone the same
+ * rail is a drawer, on the window's fill. */
+
+[data-coding-app="desktop"] {
+	background: var(--glass-window);
+}
+
+:root [data-coding-sidebar][data-coding-sidebar] {
+	border-inline-end: 0;
+	background: transparent;
+}
+
+:root [data-coding-drawer-kept] {
+	border-color: transparent;
+	background: var(--glass-window);
+}
+
+/* The resize grip shows only under a pointer or the keyboard's focus. */
+:root [data-coding-splitter]:not(:hover, :focus-visible) {
+	background: transparent;
+}
+
+/* Rows a little lower than the brand's. */
+:root [data-coding-sidebar]:not([data-collapsed]) {
+	--semantic-dimension-size-medium: 1.875rem;
+}
+
+/* Collapsed: the window's fill too (its own room over what scrolls under it takes the same), no line around it. */
+:root [data-coding-app][data-coding-app] [data-coding-sidebar][data-coding-sidebar][data-collapsed] {
+	border-image: none;
+	background: var(--glass-window);
+}
+
+/* New: a raised button, its menu at its end. */
+[data-coding-rail-actions][data-coding-rail-actions] {
+	gap: 8px;
+	padding-block: calc(var(--glass-gap) - 4px) 4px;
+}
+
+:root [data-coding-rail-actions] > :has(> [data-coding-new]) {
+	min-block-size: 2rem;
+	border-radius: 10px;
+	background: var(--glass-raised);
+	box-shadow: var(--glass-shadow-raised);
+}
+
+:root [data-coding-rail-actions] > :has(> [data-coding-new]):hover {
+	background: color-mix(in srgb, var(--glass-raised) 95%, var(--semantic-color-text-primary));
+}
+
+:root [data-coding-rail-actions] [data-coding-new][data-coding-new] {
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+}
+
+:root [data-coding-rail-actions] [data-coding-new-more][data-coding-new-more] {
+	opacity: 1;
+}
+
+/* Search: a field's look on the button that opens it. */
+:root [data-coding-rail-actions] > [data-command-menu-button] {
+	min-block-size: 2rem;
+	border-radius: 10px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+:root [data-coding-rail-actions] > [data-command-menu-button]:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* The foot: no rule over it; what scrolls under its edge fades into the window. */
+:root [data-coding-rail-foot][data-coding-rail-foot] {
+	border-block-start: 0;
+}
+
+:root [data-coding-sidebar] [data-coding-rail-foot] {
+	padding-block-start: 8px;
+}
+
+[data-coding-sidebar] [data-overflow-y-end]:not(:has(:focus-visible))::after {
+	background: linear-gradient(to bottom, transparent, var(--glass-window));
+}
+
+:root [data-coding-rail-foot] [class*="_coding_inboxDot"] {
+	box-shadow: 0 0 0 2px var(--glass-window);
+}
+
+/* Collapsed, New stands level with the panel's tabs. */
+:root [data-coding-app][data-coding-app] [data-coding-sidebar][data-collapsed] > :has(> [data-coding-new]) {
+	margin-block-start: 0;
+	padding-block-start: calc(var(--glass-gap) + 10px);
+}

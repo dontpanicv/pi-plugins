@@ -1,0 +1,51 @@
+/* What floats over the page (menus, pickers, popovers, tips, the palette, dialogs) is glass: see-through, blurred, a
+ * bright rim. Elanor's class names keep their readable part from release to release (`menu-module_popup__<hash>`). */
+
+[class*="menu-module_popup__"],
+[class*="dropdown-module_popup__"],
+[class*="popover-module_popup__"],
+[class*="tooltip-module_popup__"],
+[class*="search-dialog-module_popup__"],
+[class*="modal-module_popup__"] {
+	border-color: transparent;
+	background: var(--glass-float);
+	box-shadow: var(--glass-rim), var(--glass-shadow-float);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+}
+
+[class*="menu-module_popup__"],
+[class*="dropdown-module_popup__"],
+[class*="popover-module_popup__"] {
+	border-radius: 12px;
+}
+
+[class*="dropdown-module_popup__"]::after {
+	border-color: transparent;
+}
+
+[class*="search-dialog-module_popup__"],
+[class*="modal-module_popup__"] {
+	border-radius: 18px;
+	background: var(--glass-dialog);
+}
+
+/* The navigation beside a dialog's page: a tint on the same glass. */
+:root :is([class$="_me_modal_route_nav"], [class*="_me_modal_route_nav "]) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+[class*="menu-module_item__"] {
+	border-radius: 8px;
+}
+
+/* Fills that show the glass through them. */
+[class*="menu-module_item__"][data-highlighted],
+[class*="search-dialog-module_result__"][data-highlighted] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* The palette's rows, closer together. */
+[class*="search-dialog-module_result__"] {
+	padding-block: 9px;
+}

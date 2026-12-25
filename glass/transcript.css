@@ -1,0 +1,75 @@
+/* The conversation: what people said in soft bubbles, and the composer a sheet of glass the rows scroll under. */
+
+[data-transcript-user] > [class*="message-module_bubble__"] {
+	border-radius: 14px;
+}
+
+[data-transcript-markdown] [data-code-snippet][data-variant="block"] {
+	border-radius: 12px;
+}
+
+:root [data-composer-field] {
+	--composer-radius: 18px;
+
+	border-color: transparent;
+	background: var(--glass-float);
+	box-shadow:
+		var(--glass-rim),
+		var(--glass-shadow-raised),
+		0 6px 24px rgb(0 0 0 / 0.06);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+}
+
+:root [data-composer-field]:hover:not([data-disabled]),
+:root [data-composer-field][data-pressed]:not([data-disabled]) {
+	background: var(--glass-float);
+}
+
+/* Send, once there is something to send: a filled round button. */
+:root [data-composer-send]::before {
+	border-radius: var(--semantic-dimension-radius-full);
+}
+
+:root [data-composer-send]:not([data-disabled]) {
+	color: var(--semantic-color-text-on-primary-fill);
+}
+
+:root [data-composer-send]:not([data-disabled])::before {
+	--icon-button-fill: var(--semantic-color-background-fill-primary);
+	--icon-button-fill-hover: var(--semantic-color-background-fill-primary-hover);
+	--icon-button-fill-active: var(--semantic-color-background-fill-primary-active);
+}
+
+/* The rows run on under the composer: the dock comes up over the list by less than an empty field's height, and the list
+ * keeps as much more room at its end (`--transcript-dock-overlap`, its own knob for that), so its last row still ends
+ * above the dock. */
+[data-transcript]:has(~ * > * > [data-main-foot]) {
+	--glass-under: 60px;
+	--transcript-dock-overlap: calc(var(--glass-under) + 16px);
+}
+
+[data-transcript]:has(~ * > * > [data-main-foot] :is([data-coding-here], [data-subagents-bar])) {
+	--transcript-dock-overlap: calc(var(--glass-under) + var(--semantic-dimension-size-small) + 16px);
+}
+
+[data-transcript] ~ :has(> * > [data-main-foot]) {
+	position: relative;
+	z-index: 1;
+	margin-block-start: -60px;
+}
+
+/* The line over the composer (Share, the subagents) no longer fades the rows out: its parts are glass themselves. */
+:root [data-main-foot] > :has([data-coding-here], [data-subagents-bar])::before {
+	content: none;
+}
+
+/* What stands over the rows by itself: the way down to the end, and Share. */
+:root [data-transcript-to-end] > [data-icon-button]::before,
+:root [data-coding-here-share] {
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--glass-float);
+	box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+}

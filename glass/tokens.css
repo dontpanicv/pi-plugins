@@ -1,0 +1,173 @@
+/* The look's values, set over the `pi` brand's own tokens (Elanor's `tokens.css`): every page and plugin that keeps to
+ * the tokens follows. The knobs are at the top. A tripled `:root` wins over the brand's sheets whatever their order.
+ * Plain colours, not `light-dark()`: terminals, boards and Home's drawings read the computed tokens. So the dark
+ * values stand twice, for the device's scheme and for a person's choice (`test/look.test.ts` keeps the two equal). */
+
+:root:root:root {
+	/* The accent's hue, on every accent at once: 275 is an indigo, 255 a blue, 150 a green, 25 a red. */
+	--glass-hue: 275;
+	/* The window left around the panel, and the panel's corners. */
+	--glass-gap: 8px;
+	--glass-radius: 14px;
+	--glass-blur: blur(24px) saturate(1.8);
+
+	--glass-window: #ebebee;
+	--glass-raised: #ffffff;
+	--glass-float: rgb(255 255 255 / 0.78);
+	--glass-dialog: rgb(255 255 255 / 0.84);
+	--glass-line: rgb(17 17 26 / 0.08);
+	--glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.35);
+	--glass-shadow-panel: 0 0 0 1px var(--glass-line), 0 1px 2px rgb(17 17 26 / 0.04), 0 4px 16px rgb(17 17 26 / 0.03);
+	--glass-shadow-raised: 0 0 0 1px rgb(17 17 26 / 0.06), 0 1px 2px rgb(17 17 26 / 0.08);
+	--glass-shadow-float:
+		0 0 0 1px rgb(17 17 26 / 0.08), 0 2px 6px rgb(17 17 26 / 0.06), 0 12px 32px rgb(17 17 26 / 0.12);
+	--semantic-color-background-canvas: #fafafb;
+	--semantic-color-background-surface: #f5f5f7;
+	--semantic-color-background-backdrop: rgb(17 17 26 / 0.12);
+	--semantic-color-background-fill-secondary: #eeeef1;
+	--semantic-color-background-fill-secondary-hover: #e8e8ec;
+	--semantic-color-background-fill-secondary-active: #dfdfe4;
+	--semantic-color-background-fill-ghost-neutral-hover: rgb(17 17 26 / 0.05);
+	--semantic-color-background-fill-ghost-neutral-active: rgb(17 17 26 / 0.09);
+	--semantic-color-background-fill-ghost-hover: oklch(48.15% 0.13 var(--glass-hue) / 0.08);
+	--semantic-color-background-fill-ghost-active: oklch(48.15% 0.13 var(--glass-hue) / 0.14);
+	--semantic-color-background-fill-ghost-information-hover: oklch(48.15% 0.13 var(--glass-hue) / 0.08);
+	--semantic-color-background-fill-ghost-information-active: oklch(48.15% 0.13 var(--glass-hue) / 0.14);
+	--semantic-color-border-secondary: #e5e5e9;
+	--semantic-color-border-edge: rgb(17 17 26 / 0.08);
+	--semantic-color-focus-halo: oklch(56.88% 0.157 var(--glass-hue) / 0.35);
+	--semantic-color-text-primary: #1a1a1f;
+	--semantic-color-text-secondary: #62626c;
+	--semantic-shadow-popup: var(--glass-shadow-float);
+
+	--semantic-dimension-radius-small: 0.5rem;
+	--semantic-dimension-radius-medium: 0.625rem;
+	--semantic-dimension-radius-large: 0.875rem;
+	--semantic-dimension-blur-backdrop: 3px;
+
+	/* The system's own typeface; the brand's where there is none. */
+	--semantic-font-family-ui: system-ui, -apple-system, "Inter", "Niphra Sans", sans-serif;
+	--semantic-font-family-prose: var(--semantic-font-family-ui);
+
+	/* The brand's blue as the accent: its own steps of lightness, so what stands on them stays as readable. The logo's
+	 * colours are tokens of their own and stay. */
+	--primitive-color-cerulian-blue-10: oklch(99.14% 0.0012 var(--glass-hue));
+	--primitive-color-cerulian-blue-20: oklch(98.28% 0.0026 var(--glass-hue));
+	--primitive-color-cerulian-blue-25: oklch(97.85% 0.0034 var(--glass-hue));
+	--primitive-color-cerulian-blue-60: oklch(94.85% 0.0102 var(--glass-hue));
+	--primitive-color-cerulian-blue-80: oklch(93.13% 0.0153 var(--glass-hue));
+	--primitive-color-cerulian-blue-100: oklch(91.41% 0.0216 var(--glass-hue));
+	--primitive-color-cerulian-blue-140: oklch(87.97% 0.0372 var(--glass-hue));
+	--primitive-color-cerulian-blue-180: oklch(84.53% 0.0575 var(--glass-hue));
+	--primitive-color-cerulian-blue-200: oklch(82.81% 0.0692 var(--glass-hue));
+	--primitive-color-cerulian-blue-300: oklch(74.2% 0.1309 var(--glass-hue));
+	--primitive-color-cerulian-blue-400: oklch(65.56% 0.163 var(--glass-hue));
+	--primitive-color-cerulian-blue-420: oklch(63.83% 0.1644 var(--glass-hue));
+	--primitive-color-cerulian-blue-460: oklch(60.36% 0.1629 var(--glass-hue));
+	--primitive-color-cerulian-blue-500: oklch(56.88% 0.1566 var(--glass-hue));
+	--primitive-color-cerulian-blue-520: oklch(55.14% 0.152 var(--glass-hue));
+	--primitive-color-cerulian-blue-540: oklch(53.4% 0.1467 var(--glass-hue));
+	--primitive-color-cerulian-blue-560: oklch(51.65% 0.1408 var(--glass-hue));
+	--primitive-color-cerulian-blue-580: oklch(49.9% 0.1343 var(--glass-hue));
+	--primitive-color-cerulian-blue-600: oklch(48.15% 0.1275 var(--glass-hue));
+	--primitive-color-cerulian-blue-640: oklch(44.62% 0.1127 var(--glass-hue));
+	--primitive-color-cerulian-blue-680: oklch(41.07% 0.0971 var(--glass-hue));
+	--primitive-color-cerulian-blue-700: oklch(39.29% 0.0892 var(--glass-hue));
+	--primitive-color-cerulian-blue-740: oklch(35.68% 0.0738 var(--glass-hue));
+	--primitive-color-cerulian-blue-770: oklch(32.94% 0.0624 var(--glass-hue));
+	--primitive-color-cerulian-blue-800: oklch(30.15% 0.0519 var(--glass-hue));
+	--primitive-color-cerulian-blue-820: oklch(28.26% 0.045 var(--glass-hue));
+	--primitive-color-cerulian-blue-860: oklch(24.34% 0.033 var(--glass-hue));
+	--primitive-color-cerulian-blue-880: oklch(22.27% 0.0275 var(--glass-hue));
+	--primitive-color-cerulian-blue-900: oklch(20.1% 0.0224 var(--glass-hue));
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:root:root:not([data-color-scheme]) {
+		--glass-window: #0c0c0e;
+		--glass-raised: #26262b;
+		--glass-float: rgb(34 34 39 / 0.78);
+		--glass-dialog: rgb(26 26 30 / 0.8);
+		--glass-line: rgb(255 255 255 / 0.08);
+		--glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.03);
+		--glass-shadow-panel: 0 0 0 1px var(--glass-line), 0 1px 2px rgb(0 0 0 / 0.4);
+		--glass-shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 3px rgb(0 0 0 / 0.4);
+		--glass-shadow-float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 8px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.5);
+		--semantic-color-background-canvas: #151517;
+		--semantic-color-background-surface: #1b1b1e;
+		--semantic-color-background-backdrop: rgb(0 0 0 / 0.35);
+		--semantic-color-background-fill-secondary: #222226;
+		--semantic-color-background-fill-secondary-hover: #2a2a2f;
+		--semantic-color-background-fill-secondary-active: #35353b;
+		--semantic-color-background-fill-ghost-neutral-hover: rgb(255 255 255 / 0.06);
+		--semantic-color-background-fill-ghost-neutral-active: rgb(255 255 255 / 0.1);
+		--semantic-color-background-fill-ghost-hover: oklch(65.56% 0.163 var(--glass-hue) / 0.1);
+		--semantic-color-background-fill-ghost-active: oklch(65.56% 0.163 var(--glass-hue) / 0.16);
+		--semantic-color-background-fill-ghost-information-hover: oklch(65.56% 0.163 var(--glass-hue) / 0.1);
+		--semantic-color-background-fill-ghost-information-active: oklch(65.56% 0.163 var(--glass-hue) / 0.16);
+		--semantic-color-border-secondary: #2a2a2f;
+		--semantic-color-border-edge: rgb(255 255 255 / 0.09);
+		--semantic-color-focus-halo: oklch(65.56% 0.163 var(--glass-hue) / 0.5);
+		--semantic-color-text-primary: #ededf1;
+		--semantic-color-text-secondary: #9c9ca8;
+	}
+}
+
+:root:root:root[data-color-scheme="dark"] {
+	--glass-window: #0c0c0e;
+	--glass-raised: #26262b;
+	--glass-float: rgb(34 34 39 / 0.78);
+	--glass-dialog: rgb(26 26 30 / 0.8);
+	--glass-line: rgb(255 255 255 / 0.08);
+	--glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.03);
+	--glass-shadow-panel: 0 0 0 1px var(--glass-line), 0 1px 2px rgb(0 0 0 / 0.4);
+	--glass-shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 3px rgb(0 0 0 / 0.4);
+	--glass-shadow-float: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 8px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.5);
+	--semantic-color-background-canvas: #151517;
+	--semantic-color-background-surface: #1b1b1e;
+	--semantic-color-background-backdrop: rgb(0 0 0 / 0.35);
+	--semantic-color-background-fill-secondary: #222226;
+	--semantic-color-background-fill-secondary-hover: #2a2a2f;
+	--semantic-color-background-fill-secondary-active: #35353b;
+	--semantic-color-background-fill-ghost-neutral-hover: rgb(255 255 255 / 0.06);
+	--semantic-color-background-fill-ghost-neutral-active: rgb(255 255 255 / 0.1);
+	--semantic-color-background-fill-ghost-hover: oklch(65.56% 0.163 var(--glass-hue) / 0.1);
+	--semantic-color-background-fill-ghost-active: oklch(65.56% 0.163 var(--glass-hue) / 0.16);
+	--semantic-color-background-fill-ghost-information-hover: oklch(65.56% 0.163 var(--glass-hue) / 0.1);
+	--semantic-color-background-fill-ghost-information-active: oklch(65.56% 0.163 var(--glass-hue) / 0.16);
+	--semantic-color-border-secondary: #2a2a2f;
+	--semantic-color-border-edge: rgb(255 255 255 / 0.09);
+	--semantic-color-focus-halo: oklch(65.56% 0.163 var(--glass-hue) / 0.5);
+	--semantic-color-text-primary: #ededf1;
+	--semantic-color-text-secondary: #9c9ca8;
+}
+
+/* Denser than the brand, on a desktop only: a phone keeps 16px, below which iOS zooms into a focused field. */
+@media (width >= 48rem) {
+	:root:root:root {
+		--semantic-typography-ui-primary-font-size: 0.9375rem;
+		--semantic-typography-ui-label-font-size: 0.9375rem;
+		--semantic-typography-prose-primary-font-size: 0.9375rem;
+		--semantic-typography-ui-secondary-font-size: 0.8125rem;
+		--semantic-typography-ui-tertiary-font-size: 0.75rem;
+	}
+}
+
+/* Someone who asks for more contrast gets the brand's strong lines and full text. */
+@media (prefers-contrast: more) {
+	:root:root:root:root {
+		--glass-line: var(--semantic-color-border-primary);
+		--semantic-color-border-secondary: var(--semantic-color-border-primary);
+		--semantic-color-text-secondary: var(--semantic-color-text-primary);
+	}
+}
+
+/* No see-through surfaces for someone who asks for none. */
+/* biome-ignore lint/correctness/noUnknownMediaFeatureName: in Media Queries 5, Chrome has it; others skip the rule. */
+@media (prefers-reduced-transparency: reduce) {
+	:root:root:root:root {
+		--glass-float: var(--semantic-color-background-surface);
+		--glass-dialog: var(--semantic-color-background-canvas);
+		--glass-blur: none;
+	}
+}
