@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "vojtech.projects",
+	"version": "0.1.0",
+	"title": "Coordinated projects",
+	"description": "A project is one ongoing conversation: tell it what needs doing and its coordinator starts a session (a thread) for each task, tracks them and reports back. Modelled on Claude's Projects."
+}

@@ -7,6 +7,7 @@
 | [glass](glass/) | Another look for the whole page, in light and dark: an inset panel, pill tabs, floating glass. |
 | [memory](memory/) | Agents remember across a project's sessions, as Claude does: files under `/memories`, a `MEMORY.md` index every session starts from. |
 | [pipes-ci](pipes-ci/) | The CI runs of one GitHub repository beside a project's sessions. Made for one repository: change it in `own.ts`. |
+| [projects](projects/) | A project is one conversation whose coordinator starts a session per task, tracks them and reports back, as Claude's Projects do. |
 
 Each folder is a plugin of its own. Clone this repository and install the ones you want into a running Pi:
 
