@@ -13,6 +13,7 @@ import {
 	epochNow,
 	epochPlus,
 	idOf,
+	type JsonValue,
 	sessionOf,
 	ThingsList,
 	until,
@@ -33,6 +34,7 @@ import {
 import { type PullRequest, SpaceKind, Spaces } from "../contract.ts";
 import { Engine } from "../engine.ts";
 import { spaceHome } from "../git.ts";
+import type { Question } from "../questions.ts";
 import { SpacesStore } from "../store.ts";
 import { pluginCopy } from "./plugin-copy.ts";
 
@@ -141,14 +143,30 @@ async function walk(page: OpenedPage): Promise<void> {
 	await browser.click('[data-space-group="review"] button');
 	await browser.wait(`document.querySelector("[data-space-overview]").textContent.includes("connection pool")`);
 	await shot("thread");
+	// The questions a thread waits on, answered where they stand.
+	await press("[data-space-overview]", "All threads");
+	await browser.click('[data-space-group="waiting"] button');
+	await shown("[data-space-overview] [data-space-question]");
+	await shot("questions");
+	await browser.evaluate(
+		`[...document.querySelectorAll("[data-space-overview] [data-space-question] input:not([type=text])")].filter((_, at) => at === 0 || at === 2).forEach((one) => one.click())`,
+	);
+	await shot("questions-picked");
+	await browser.click("[data-space-overview] [data-space-answer]");
+	await browser.wait(
+		`document.querySelector("[data-space-overview]").textContent.includes("Resetting payments-staging-2")`,
+	);
+	await shot("questions-answered");
+	const answers = await browser.text("[data-space-overview]");
+	assert.match(answers, /Which staging database may I reset\?\s*payments-staging-2/);
+	assert.equal(await browser.evaluate<boolean>(`document.querySelector("[data-space-answer]") === null`), true);
+	await press("[data-space-overview]", "All threads");
+	await browser.wait(`document.querySelector('[data-space-group="waiting"]') === null`);
 	await browser.size(PHONE);
 	await page.open(`/w/${pi}/${home}/${space}${app}`);
 	await shown("[data-space-button]");
 	await shot("phone");
 	await browser.click("[data-space-button]");
-	// It still shows the thread opened above.
-	await shown("[data-space-overview]");
-	await press("[data-space-overview]", "All threads");
 	await shown("[data-space-thread]");
 	await shot("phone-overview");
 	await page.open(`/w/${pi}/-/~new/${home}${app}`);
@@ -179,11 +197,24 @@ async function seed({ server, as }: OpenedPage) {
 		"I started a thread for the connection pool.",
 		"The pool fix is ready for review in #212: p95 went from 340 ms to 180 ms.",
 	]);
+	const questions = [
+		{
+			question: "Which staging database may I reset?",
+			options: [
+				{ label: "payments-staging-2", description: "Nobody has used it this week.", recommended: true },
+				{ label: "payments-staging-1", description: "The demo runs on it.", recommended: false },
+			],
+		},
+		{
+			question: "What should I check afterwards?",
+			several: true,
+			options: [{ label: "Migrations" }, { label: "Seed data" }, { label: "p95 under load" }],
+		},
+	] satisfies Question[] as JsonValue;
 	const asks = await model("Asks", [
-		callAnswer("codemode", {
-			code: 'return await tools.pi__things__workspace__ask({ question: "Which staging database may I reset?" });',
-		}),
-		"I need to know which database I may reset.",
+		callAnswer("ask_person", { questions }),
+		"I can reset the data as soon as you pick a database.",
+		"Resetting payments-staging-2 and checking migrations.",
 	]);
 	const by = { kind: "person", person: as.person } as const;
 	const { home, session } = await server.host.root(async (ctx) => {

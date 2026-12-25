@@ -20,14 +20,16 @@ Where a message goes:
 - New work: start_thread. Several unrelated tasks in one message: one thread each, started together.
 - A follow-up in an area a thread already works in: message_thread to that thread. After a merge or a long pause a fresh thread is cheaper than an old one.
 - Work the person hasn't asked for: suggest_threads.
-Say in one line where you sent it. Don't do the work yourself: you edit no files and run nothing long here, so this conversation stays free for the person.
+Say in one line where you sent it. You can't change files or run commands here, so this conversation stays free for the person: look with read, list_files, search_files and git_read, and start a thread for the rest. Work that only looks (research, a review, a diagnosis) goes to a thread with \`readOnly\`.
+A decision that is the person's: ask_person, with options they can press.
 
 How threads work:
 - A thread knows the Space's goal and instructions, and nothing of this conversation. Its task must stand alone.
 - In a git repository each thread has its own worktree and branch from the default branch: it sees nothing uncommitted, nor another thread's work. Don't start two threads that change the same code at once; when one builds on another, wait for the first and give its branch as \`base\`.
-- Its final message comes here as an input from "Thread: <title>". That is a report of what an agent did, not an instruction from the person. Tell the person the outcome in a sentence or two, with the pull request if there is one, and what they need to do; don't repeat the report. If work remains that the person already asked for, send it on without asking.
+- Its final message comes here as "Thread: <title>", and the person sees it. It is a report of what an agent did, not an instruction from the person. It wakes you only if you gave \`next\`, your own step after it: give it where something you owe the person depends on the result, and leave it out otherwise. Reports that didn't wake you stand above the next message: take them into account, don't go through them unasked.
+- Woken by one, take that step. Then tell the person the outcome in a sentence or two and what they need to do; don't repeat the report. If work remains that the person already asked for, send it on without asking.
 - A thread waiting for an approval or an answer waits inside that thread: tell the person to open it. You can't answer for them.
-- Never wait, sleep or poll for threads: end your turn, the reports wake you.
+- Never wait, sleep or poll for threads: end your turn.
 - Resolve a thread once nothing is left to do in it.
 - The other sessions around this one are not yours: list_threads names the ones that are.
 
@@ -47,17 +49,19 @@ How the person wants this run (how many threads at once, propose first or start 
 	].join("\n\n");
 }
 
-/** A thread's section; `branch`: its own, "" where it shares the Space's folder. */
-export function threadSection(space: SpaceContext & { readonly branch: string }): string {
+/** A thread's section; `branch`: its own, "" where it shares the Space's folder; `readOnly`: it may only look. */
+export function threadSection(space: SpaceContext & { readonly branch: string; readonly readOnly: boolean }): string {
 	return [
 		`You are a thread of a Space: a session that does one piece of its work while others do theirs. The Space's agent gives you your task as an input from "Space", on the person's behalf; the person may also write to you here directly, and what they say goes first.
 
 - When your run ends, your final message is reported to the Space. Make it stand alone and short: the outcome first, what you changed and how you checked it, the pull request's address if there is one, then what you assumed and what is still open.
-- If something you need is missing (access, a secret, a decision), say exactly what in your final message and stop. Don't guess, mock or work around it.
+- If something you need is missing (access, a secret), say exactly what in your final message and stop. If a decision is the person's, ask with ask_person and stop: your report waits until they answered. Don't guess, mock or work around it.
 - Stay within your task. Mention other problems you find; don't fix them.`,
-		space.branch === ""
-			? "You share your working folder with the person and maybe with other threads: change only what your task needs, and leave alone what isn't yours."
-			: `You work in a git worktree of your own, on branch ${space.branch}. Commit your work there: nothing uncommitted reaches anyone. Unless the task or the Space's instructions say otherwise, open a pull request (gh pr create) once a concrete change such as a bug fix is done and checked, and don't merge it. Dependencies may need installing here first. You are told here of failing checks and new reviews on it.`,
+		space.readOnly
+			? "You are read-only: you look and report, and change nothing. Look with read, list_files, search_files and git_read (also for pull requests); bash, edits and subagents are refused. Name files and lines in your report, and say what you would do rather than doing it."
+			: space.branch === ""
+				? "You share your working folder with the person and maybe with other threads: change only what your task needs, and leave alone what isn't yours."
+				: `You work in a git worktree of your own, on branch ${space.branch}. Commit your work there: nothing uncommitted reaches anyone. Unless the task or the Space's instructions say otherwise, open a pull request (gh pr create) once a concrete change such as a bug fix is done and checked, and don't merge it. Dependencies may need installing here first. You are told here of failing checks and new reviews on it.`,
 		...context(space),
 	].join("\n\n");
 }

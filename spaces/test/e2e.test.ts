@@ -3,7 +3,7 @@
 // another space only once its owner allowed it.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
@@ -85,7 +85,12 @@ afterEach(async () => {
 
 it("starts a thread in its own worktree and hears of its end once, also over a restart", async () => {
 	const worker = await modelAnswering("Worker", ["Fixed the login. https://github.com/a/b/pull/7"]);
-	const brief = { title: "Fix login", task: "Fix the login bug in a.txt.", model: worker };
+	const brief = {
+		title: "Fix login",
+		task: "Fix the login bug in a.txt.",
+		model: worker,
+		next: "Tell them it is fixed.",
+	};
 	const lead = await modelAnswering("Lead", [callAnswer("start_thread", brief), "Started it.", "The login is fixed."]);
 	const space = await makeSpace("Shop", lead);
 	await asOwner(async (ctx) => {
@@ -120,7 +125,7 @@ it("starts a thread in its own worktree and hears of its end once, also over a r
 it("gives a thread no coordinator's tools", async () => {
 	const sneaky = await modelAnswering("Worker", [callAnswer("start_thread", { title: "Mine", task: "x" }), "Tried."]);
 	const lead = await modelAnswering("Lead", [
-		callAnswer("start_thread", { title: "One", task: "x", model: sneaky }),
+		callAnswer("start_thread", { title: "One", task: "x", model: sneaky, next: "Say so." }),
 		"Started.",
 		"Heard.",
 	]);
@@ -187,12 +192,12 @@ it("messages another space once its owner allowed it", async () => {
 	assert.match(got, /The v2 endpoint is live\./);
 });
 
-it("tells the coordinator that a person stopped a thread, and not that it did so itself", async () => {
+it("shows that a person stopped a thread, and leaves it at that", async () => {
 	const slow = await modelAnswering("Worker", [callAnswer("bash", { command: "sleep 50" }), "Never said."]);
 	const lead = await modelAnswering("Lead", [
-		callAnswer("start_thread", { title: "Slow", task: "Wait.", model: slow }),
+		callAnswer("start_thread", { title: "Slow", task: "Wait.", model: slow, next: "Say so." }),
 		"Started.",
-		"Noted the stop.",
+		"Woken.",
 	]);
 	const space = await makeSpace("Shop", lead);
 	await send(space.session, "Go.");
@@ -201,14 +206,109 @@ it("tells the coordinator that a person stopped a thread, and not that it did so
 	await asOwner(async (ctx) => {
 		await withTicks(await mainOf(row!.thread, ctx), "stop")!.abort(ctx);
 	});
-	assert.match(textIn(await said(space.session, "Noted the stop.")), /A person stopped it/);
+	const view = await conversationWhen(space.session, (now) => textIn(now).includes("A person stopped it"));
+	assert.doesNotMatch(textIn(view), /Woken\./);
+});
+
+it("only shows a report it has no step after, and reads it at its next run", async () => {
+	const worker = await modelAnswering("Worker", ["The answer is 42."]);
+	const lead = await modelAnswering("Lead", [
+		callAnswer("start_thread", { title: "Ask", task: "x", model: worker }),
+		"Started.",
+		"As it says: 42.",
+	]);
+	const space = await makeSpace("Shop", lead);
+	await send(space.session, "Go.");
+	await conversationWhen(space.session, (now) => textIn(now).includes("The answer is 42."));
+	// Long enough for a run it had started to answer.
+	await new Promise((resolve) => setTimeout(resolve, 1500));
+	assert.doesNotMatch(textIn(await conversationWhen(space.session, () => true)), /As it says/);
+	await send(space.session, "What was it?");
+	const view = await said(space.session, "As it says: 42.");
+	const at = (text: string) => view.entries.findIndex((entry) => JSON.stringify(entry).includes(text));
+	assert.ok(at("The answer is 42.") < at("What was it?"), "the report stands before the question");
+});
+
+it("changes no files and runs no commands in a Space, whoever calls", async () => {
+	const script = (file: string) => `return await tools.bash({ command: "touch ${join(folder, file)}" });`;
+	const lead = await modelAnswering("Lead", [
+		callAnswer("bash", { command: `touch ${join(folder, "direct")}` }),
+		callAnswer("write", { path: join(folder, "written"), content: "x" }),
+		callAnswer("codemode", { code: script("scripted") }),
+		callAnswer("codemode", {
+			code: 'return await tools.pi__subagents__tools__spawn({ name: "sub", task: "Go.", once: true });',
+		}),
+		callAnswer("search_files", { pattern: "^on" }),
+		"Looked.",
+	]);
+	const space = await makeSpace("Shop", lead);
+	await send(space.session, "Go.");
+	const text = textIn(await said(space.session, "Looked."));
+	assert.ok(text.split("changes no files and runs no commands").length - 1 >= 3);
+	assert.match(text, /a\.txt:1:one/);
+	// The subagent answers with the same script: its bash and its script are refused too.
+	assert.deepEqual((await readdir(folder)).sort(), [".git", "a.txt"]);
+});
+
+it("lets a read-only thread look at what isn't committed, and nothing else", async () => {
+	await writeFile(join(folder, "b.txt"), "draft two");
+	const worker = await modelAnswering("Worker", [
+		callAnswer("search_files", { pattern: "two" }),
+		callAnswer("bash", { command: `touch ${join(folder, "made")}` }),
+		callAnswer("codemode", { code: `return await tools.write({ path: "${join(folder, "made")}", content: "x" });` }),
+		callAnswer("git_read", { what: "log" }),
+		"Reviewed.",
+	]);
+	const lead = await modelAnswering("Lead", [
+		callAnswer("start_thread", { title: "Review", task: "x", model: worker, readOnly: true }),
+		"Started.",
+	]);
+	const space = await makeSpace("Shop", lead);
+	await send(space.session, "Go.");
+	const [row] = await threadsOf(space, (rows) => rows.length > 0);
+	assert.equal(row!.branch, "");
+	const text = textIn(await said(row!.thread, "Reviewed."));
+	assert.match(text, /You are read-only/);
+	assert.match(text, /b\.txt:1:draft two/);
+	assert.match(text, /T: one/);
+	assert.ok(text.split("You are a read-only thread").length - 1 >= 2);
+	assert.deepEqual((await readdir(folder)).sort(), [".git", "a.txt", "b.txt"]);
+});
+
+it("asks with options, and closes the question once the person writes instead", async () => {
+	const questions = [
+		{
+			question: "Which port?",
+			options: [
+				{ label: "80", recommended: true },
+				{ label: "81", recommended: false },
+			],
+		},
+	];
+	const lead = await modelAnswering("Lead", [callAnswer("ask_person", { questions }), "Your call.", "81 then."]);
+	const space = await makeSpace("Shop", lead);
+	await send(space.session, "Set the port.");
+	await said(space.session, "Your call.");
+	const view = await conversationWhen(space.session, (now) =>
+		now.entries.some((entry) => entry.kind === "pi.things.request"),
+	);
+	const { request } = view.entries.find((entry) => entry.kind === "pi.things.request")!.data as { request: RequestId };
+	const outcomeNow = () =>
+		asOwner(async (ctx) => (await (await ctx.get(Request, { request })).read!({}, ctx)).outcome);
+	assert.equal((await outcomeNow()) ?? null, null);
+	await send(space.session, "81, please.");
+	await said(space.session, "81 then.");
+	for (let tries = 0; (await outcomeNow()) == null; tries++) {
+		assert.ok(tries < 50, "the question closes");
+		await new Promise((resolve) => setTimeout(resolve, 100));
+	}
 });
 
 it("waits with a thread's report until the question it ended on is answered", async () => {
 	const ask = 'return await tools.pi__things__workspace__ask({ question: "Which port?", choices: ["80", "81"] });';
 	const asks = await modelAnswering("Worker", [callAnswer("codemode", { code: ask }), "I asked.", "Port 80 it is."]);
 	const lead = await modelAnswering("Lead", [
-		callAnswer("start_thread", { title: "Port", task: "Set the port.", model: asks }),
+		callAnswer("start_thread", { title: "Port", task: "Set the port.", model: asks, next: "Say so." }),
 		"Started.",
 		"Heard.",
 	]);

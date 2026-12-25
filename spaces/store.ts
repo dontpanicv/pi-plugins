@@ -7,6 +7,7 @@ import {
 	EpochMs,
 	epochNow,
 	eq,
+	evolveTable,
 	type FacetHost,
 	int,
 	json,
@@ -87,6 +88,10 @@ const THREAD = {
 };
 export const ThreadRow = obj({
 	...THREAD,
+	/** What the Space does once it reports; "": its report only shows. */
+	next: str(),
+	/** Whether it may only look. */
+	readOnly: bool(),
 	run: Run,
 	pr: union([PullRequest, nul()]),
 });
@@ -97,7 +102,7 @@ const SpaceRows = spacesPlugin.table("spaces", {
 	columns: { ...SPACE, threadModel: json(ModelChoiceOrNull, { version: 1 }) },
 	key: ["space"],
 });
-const Threads = spacesPlugin.table("threads", {
+const ThreadsV1 = spacesPlugin.table("threads", {
 	version: 1,
 	columns: {
 		...THREAD,
@@ -108,6 +113,10 @@ const Threads = spacesPlugin.table("threads", {
 	key: ["thread"],
 	indexes: { by_space: ["space", "createdAt"] },
 });
+/** 2: what the Space does next, and read-only threads. */
+const Threads = evolveTable(ThreadsV1, (t) =>
+	t.add("next", str({ default: "" })).add("readOnly", bool({ default: false })),
+);
 const Suggestions = spacesPlugin.table("suggestions", {
 	version: 1,
 	columns: { suggestion: SuggestionId, space: SpaceId, title: str(), task: str() },
@@ -155,8 +164,8 @@ export const SpacesStore = spacesPlugin.local("store", {
 		spaces: arr(SpaceRow),
 		space: queries(SpaceRow, { one: InSpace }),
 		threads: queries(Thread, { of: InSpace }),
-		/** The Space a thread is of, and the thread's branch. */
-		thread: queries(obj({ space: SpaceId, branch: str() }), { one: obj({ thread: SessionId }) }),
+		/** The Space a thread is of, and what it may do. */
+		thread: queries(obj({ space: SpaceId, branch: str(), readOnly: bool() }), { one: obj({ thread: SessionId }) }),
 		suggestions: queries(Suggestion, { of: InSpace }),
 		schedules: queries(Schedule, { of: InSpace }),
 		start: method(SpaceRow),
@@ -185,6 +194,7 @@ export const SpacesStore = spacesPlugin.local("store", {
 					run: opt(Run),
 					touchedAt: opt(int()),
 					archived: opt(bool()),
+					next: opt(str()),
 					resolvedAt: opt(int()),
 					reportedAt: opt(int()),
 					reportedEnd: opt(str()),
@@ -242,6 +252,8 @@ export function newThread(row: Pick<ThreadRow, "thread" | "space" | "startedBy">
 		pr: null,
 		checksTold: "",
 		commentsTold: 0,
+		next: "",
+		readOnly: false,
 		...row,
 	};
 }
@@ -327,7 +339,10 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			),
 			thread: self.queries(
 				threads,
-				{ map: ({ space, branch }) => ({ space, branch }), reads: ["space", "branch"] },
+				{
+					map: ({ space, branch, readOnly }) => ({ space, branch, readOnly }),
+					reads: ["space", "branch", "readOnly"],
+				},
 				{ one: ({ thread }: { thread: SessionId }) => query(Threads).where((row) => eq(row.thread, thread)) },
 			),
 			suggestions: self.queries(

@@ -28,6 +28,7 @@ import { MessageApproval, type SpaceId, SpaceKind, Spaces, type SuggestionId, Th
 import { Engine, LiveSessions, mayEdit, serveEngine } from "./engine.ts";
 import { spaceHome } from "./git.ts";
 import { spacesPlugin } from "./plugin.ts";
+import { QuestionsAsked } from "./questions.ts";
 import { SHOWN, SpacesStore, serveStore } from "./store.ts";
 import { nextRun } from "./times.ts";
 
@@ -35,7 +36,7 @@ export default defineFacet((host, self) => {
 	serveStore(host);
 	serveEngine(host);
 	serveSelections(host, [LiveSessions]);
-	serveRequestTypes(self, [MessageApproval]);
+	serveRequestTypes(self, [MessageApproval, QuestionsAsked]);
 	serveSpaces(host);
 	serveSpace(host);
 	serveThread(host);
@@ -222,6 +223,7 @@ function serveThread(host: FacetHost<PiRoamPrincipal>): void {
 				instructions: () => self.derive([space], ([one]) => one?.instructions ?? ""),
 				filesFolder: () => self.derive([space], ([one]) => (one === null ? "" : spaceHome(one.space).files)),
 				branch: () => self.derive([own], ([{ rows }]) => rows[0]?.branch ?? ""),
+				readOnly: () => self.derive([own], ([{ rows }]) => rows[0]?.readOnly ?? false),
 			};
 		},
 	});

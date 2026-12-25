@@ -18,6 +18,17 @@ Modelled on [Claude's Projects](https://code.claude.com/docs/en/claude-projects)
 Threads are ordinary sessions in the same project: they show in the sidebar, and you rename, archive and delete them as
 any other. An archived one leaves the Overview. Your other sessions are never touched. A project may have several Spaces.
 
+A report shows in the conversation as it is. The Space's model runs for one only where it left itself a next step (start
+what builds on it, bring results together, answer what you asked), so most reports cost nothing. It reads the others
+when it next runs.
+
+**Questions** come with options to press, in the conversation and in Pi's Inbox: pick, or write an answer of your own,
+there or in the chat. A thread that waits on one shows under Waiting on you, and reports once you answered.
+
+![A thread waiting on two questions](docs/questions.png)
+
+**Read-only threads** are for research, reviews and diagnoses: they look and report, and can change nothing.
+
 Tell a Space how you want it: "propose threads before starting them", "at most two at a time", "shorter updates".
 Standing rules go into **Settings, Instructions**, which every thread gets.
 
@@ -28,7 +39,7 @@ Standing rules go into **Settings, Instructions**, which every thread gets.
 | One conversation with a coordinator | The Space, a session whose agent has the coordinating tools |
 | Threads: whole sessions with their own context | Sessions in the same place, started by the Space |
 | Own branch, pull request when the work calls for one | A git worktree and branch (`thread/<title>-<id>`) from the remote's default branch |
-| A thread reports back when it finishes | The same, also after a restart; failures and stops too. One that ended on a question reports once it is answered |
+| A thread reports back when it finishes | The same, also after a restart; failures and stops too. It costs no run of the Space's model unless it has a next step. One that ended on a question reports once it is answered |
 | Overview: Ready for review, Waiting on you, Working, Landing, Idle, Resolved | The same groups |
 | Resolved by you, by Claude, once merged, or after an idle week | The same |
 | Auto-fix: CI failures and review comments | "Watch pull requests": the idle thread is told and works on them |
@@ -53,6 +64,11 @@ Standing rules go into **Settings, Instructions**, which every thread gets.
 
 ## Rules
 
+- A Space changes no files and runs no commands, and a read-only thread calls only what is known to read: refused at the
+  call, also from a script or a subagent. Both look with `read`, `list_files`, `search_files` and `git_read` (history,
+  diffs, pull requests). Connected services (MCP) stay open to a Space and closed to a read-only thread, but for reading
+  web pages.
+- A read-only thread works in the Space's folder, uncommitted changes and all, or on a branch the Space names.
 - Only the Space's own agent coordinates. Threads get the Space's context and none of its tools.
 - Threads are made for the person who made the Space, and only while they may still start sessions there.
 - A report is marked as an agent's, never as your words, and neither is a review comment.
@@ -75,4 +91,8 @@ CHROMIUM_BIN=<a Chromium> npm run preview   # walks through it on a Pi of its ow
 ```
 
 `engine.ts` is what a Space does, `server.ts` who may ask for it, `prompt.ts` and `tools.ts` what the agents get,
-`start-switch.tsx` and `new-space.tsx` the start screen.
+`guard.ts` what they may not call,
+`questions-form.tsx` the questions, `start-switch.tsx` and `new-space.tsx` the start screen.
+
+Quiet reports, read-only threads, the guard and questions in the chat follow ideas of
+[pi-continuo](https://github.com/giuseppeg/pi-continuo) by Giuseppe Gurgone; the code is this plugin's own.

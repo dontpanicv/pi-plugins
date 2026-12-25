@@ -57,7 +57,7 @@ import {
 } from "./contract.ts";
 import { addWorktree, prAddressIn, pullRequestOf, removeWorktree, repositoryOf, spaceHome } from "./git.ts";
 import { resolvesItself, type Standing, stateOf } from "./groups.ts";
-import { Asking } from "./own.ts";
+import { SessionWorker } from "./own.ts";
 import { spacesPlugin } from "./plugin.ts";
 import { newThread, type SpaceRow, SpacesStore, type ThreadRow } from "./store.ts";
 import { nextRun } from "./times.ts";
@@ -102,10 +102,12 @@ export const Engine = spacesPlugin.local("engine", {
 				model: opt(ModelChoice),
 				worktree: opt(bool()),
 				base: opt(str()),
+				next: opt(str()),
+				readOnly: opt(bool()),
 			}),
 			StartedThread,
 		),
-		messageThread: method(obj({ ...InSpace, thread: SessionId, message: str(), call: str() })),
+		messageThread: method(obj({ ...InSpace, thread: SessionId, message: str(), call: str(), next: opt(str()) })),
 		readThread: method(
 			obj({ ...InSpace, thread: SessionId }),
 			obj({ info: ListedThread, answers: arr(obj({ text: str(), at: EpochMs })) }),
@@ -211,13 +213,19 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 		const placeFor = async (
 			space: SpaceRow,
 			location: Works["location"],
-			{ title, worktree, base }: { title: string; worktree?: boolean; base?: string },
+			{
+				title,
+				base,
+				readOnly = false,
+				// One that only looks collides with nobody, and sees what isn't committed; unless it is to look at a branch.
+				worktree = !readOnly || base !== undefined,
+			}: { title: string; worktree?: boolean; base?: string; readOnly?: boolean },
 			root: Root,
 		) => {
 			if (location === null) return { location: undefined, tree: undefined, note: "" };
 			const { machine, folder } = location;
 			const here = { location: { machine, folder: folder as string }, tree: undefined };
-			if (worktree === false) return { ...here, note: "It works in the Space's folder itself." };
+			if (!worktree) return { ...here, note: "It works in the Space's folder itself." };
 			const device = (await root.get(OneThing, { kind: ThisDevice.name })).thing.value;
 			if (machine !== device)
 				return {
@@ -253,6 +261,8 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 				model?: ModelChoice;
 				worktree?: boolean;
 				base?: string;
+				next?: string;
+				readOnly?: boolean;
 			},
 			root: Root,
 		): Promise<StartedThread> => {
@@ -300,6 +310,8 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 					space: asked.space,
 					title: asked.title,
 					startedBy: asked.startedBy,
+					next: asked.next?.trim() ?? "",
+					readOnly: asked.readOnly ?? false,
 					...(tree === undefined ? {} : { branch: tree.branch, worktree: tree.root, repository: tree.repository }),
 				}),
 				root,
@@ -361,7 +373,7 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 				if (epochNow() - (askedAt.get(thread) ?? 0) < ASKED_MS) return true;
 			}
 			askedAt.set(thread, epochNow());
-			return (await root.get(Asking, { session: thread })).now(
+			return (await root.get(SessionWorker, { session: thread })).asking(
 				{},
 				withAbortSignal(AbortSignal.timeout(SEND_MS), root),
 			);
@@ -402,20 +414,30 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 			const prUrl = prAddressIn(said) ?? row.prUrl;
 			const outcome = finished ? "finished" : run === "failed" ? "failed" : "stopped";
 			const report = { thread, title, outcome, text: finished ? said : one.reason } as const;
-			await send(
-				space.session,
-				{
-					text: reportText(report, { ...row, prUrl }),
-					name: `Thread: ${title}`,
-					id: `report:${thread}:${finished ? one.answeredAt : endOf(one)}`,
-					report: { ...report, text: report.text.slice(0, REPORT_MAX) },
-				},
-				root,
-			);
+			// A run of the Space costs: only for a report it has a step after. Any other shows to the person as it is, and the
+			// Space reads it when it next runs. A thread a person stopped is theirs.
+			const wakes = row.next !== "" && outcome !== "stopped";
+			const input = {
+				text: `${reportText(report, { ...row, prUrl })}${wakes ? `\n\nWhat you meant to do next: ${row.next}` : ""}`,
+				name: `Thread: ${title}`,
+				id: `report:${thread}:${finished ? one.answeredAt : endOf(one)}`,
+				report: { ...report, text: report.text.slice(0, REPORT_MAX) },
+			};
+			if (wakes) await send(space.session, input, root);
+			else
+				await (await root.get(SessionWorker, { session: space.session })).place(
+					input,
+					withAbortSignal(AbortSignal.timeout(SEND_MS), root),
+				);
 			await store.changeThread(
 				{
 					thread,
-					set: { prUrl, ...(finished ? { reportedAt: one.answeredAt } : { reportedEnd: endOf(one) }) },
+					set: {
+						prUrl,
+						...(finished ? { reportedAt: one.answeredAt } : { reportedEnd: endOf(one) }),
+						// A failed one goes on once it is told to, with the same step after it.
+						...(outcome === "finished" ? { next: "" } : {}),
+					},
 				},
 				root,
 			);
@@ -566,12 +588,15 @@ export function serveEngine(host: FacetHost<PiRoamPrincipal>): void {
 
 		return {
 			startThread: (args, ctx) => asServer((root) => startThread(args, root), ctx),
-			messageThread: ({ space, thread, message, call }, ctx) =>
+			messageThread: ({ space, thread, message, call, next }, ctx) =>
 				asServer(async (root) => {
 					await running(space, root);
-					const row = await threadNow(space, thread, root);
+					await threadNow(space, thread, root);
 					quiet.delete(thread);
-					if (row.resolvedAt > 0) await store.changeThread({ thread, set: { resolvedAt: 0 } }, root);
+					await store.changeThread(
+						{ thread, set: { resolvedAt: 0, ...(next === undefined ? {} : { next: next.trim() }) } },
+						root,
+					);
 					await send(thread, { text: message, name: SPACE, id: `message:${call}` }, root);
 					return null;
 				}, ctx),

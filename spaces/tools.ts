@@ -21,6 +21,7 @@ import {
 	GOAL_MAX,
 	INSTRUCTIONS_MAX,
 	MessageApproval,
+	NEXT_MAX,
 	ScheduleId,
 	type SpaceId,
 	SpaceKind,
@@ -35,6 +36,15 @@ const TASK = described(
 	str({ min: 1, max: TASK_MAX }),
 	"The whole brief: the thread sees nothing of this conversation. The goal, what you know (paths, errors, links, " +
 		"decisions), what is out of scope, and how it checks its work.",
+);
+
+const NEXT = opt(
+	described(
+		str({ min: 1, max: NEXT_MAX }),
+		"Your own step once it reports, for yourself: only where you have one (start what builds on it, bring results " +
+			"together, answer what the person asked you). You are woken for the report only with this; without it the person " +
+			"just sees the report.",
+	),
 );
 
 /** The tools of Space `space`. */
@@ -69,6 +79,14 @@ export function spaceTools(space: SpaceId) {
 				base: opt(
 					described(str({ max: 200 }), "The branch or commit it starts from; left out: the default branch."),
 				),
+				next: NEXT,
+				readOnly: opt(
+					described(
+						bool(),
+						"true: it can look and report, and nothing else (enforced): research, a review, a diagnosis. Without " +
+							"`base` it reads the Space's folder as it is, uncommitted changes too; with it, that branch.",
+					),
+				),
 			}),
 			execute: async (args, _api, context) => {
 				const started = await chord(async (ctx) => (await open(ctx)).startThread(args, ctx), context);
@@ -83,10 +101,17 @@ export function spaceTools(space: SpaceId) {
 			description:
 				"Sends a thread more: a follow-up in its area, a correction, an answer. It reads it at its next step, or " +
 				"starts again when idle; a resolved one reopens. It reports back when done.",
-			parameters: obj({ thread: THREAD, message: str({ min: 1, max: TASK_MAX }) }),
-			execute: async ({ thread, message }, api, context) => {
+			parameters: obj({ thread: THREAD, message: str({ min: 1, max: TASK_MAX }), next: NEXT }),
+			execute: async ({ thread, message, next }, api, context) => {
 				const call = String(api.taskId);
-				await chord(async (ctx) => (await open(ctx)).messageThread({ thread, message, call }, ctx), context);
+				await chord(
+					async (ctx) =>
+						(await open(ctx)).messageThread(
+							{ thread, message, call, ...(next === undefined ? {} : { next }) },
+							ctx,
+						),
+					context,
+				);
 				return said({ sent: true });
 			},
 		}),

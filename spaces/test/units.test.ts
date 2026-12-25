@@ -5,7 +5,10 @@ import { describe, it } from "node:test";
 import type { PullRequest } from "../contract.ts";
 import { type GitHubPr, prAddressIn, pullRequest, slugOf } from "../git.ts";
 import { groupOf, IDLE_RESOLVES_MS, resolvesItself, stateOf } from "../groups.ts";
+import { refusedInSpace, refusedReadOnly } from "../guard.ts";
+import { readArgs } from "../look-tools.ts";
 import { spaceSection, threadSection } from "../prompt.ts";
+import { answerText } from "../questions.ts";
 import { nextRun } from "../times.ts";
 
 const PR: PullRequest = {
@@ -114,10 +117,52 @@ describe("the prompts", () => {
 	const space = { goal: "Fast", instructions: "Branch from main.", filesFolder: "/f" };
 	it("give both the goal and the instructions, and each its role", () => {
 		const own = spaceSection({ ...space, paused: false, schedules: [] });
-		const thread = threadSection({ ...space, branch: "thread/x" });
+		const thread = threadSection({ ...space, branch: "thread/x", readOnly: false });
 		for (const text of [own, thread]) assert.match(text, /goal: Fast[\s\S]*Branch from main\./);
 		assert.match(own, /This session is a Space/);
 		assert.match(thread, /on branch thread\/x/);
-		assert.match(threadSection({ ...space, branch: "" }), /share your working folder/);
+		assert.match(threadSection({ ...space, branch: "", readOnly: false }), /share your working folder/);
+		assert.match(threadSection({ ...space, branch: "", readOnly: true }), /You are read-only/);
+	});
+});
+
+describe("what an agent may not call", () => {
+	it("keeps a Space from files and commands, and lets it do the rest", () => {
+		for (const name of ["edit", "write", "bash", "pi__terminals__tools__send", "vojtech__credentials__tools__run"])
+			assert.match(refusedInSpace(name) ?? "", /changes no files/);
+		for (const name of ["read", "start_thread", "memory", "pi__markdown_documents__document__make"])
+			assert.equal(refusedInSpace(name), undefined);
+	});
+	it("lets a read-only thread only look: what isn't known to read is refused", () => {
+		for (const name of ["read", "search_files", "git_read", "codemode", "ask_person"])
+			assert.equal(refusedReadOnly(name, {}), undefined);
+		for (const name of ["bash", "edit", "pi__subagents__tools__spawn", "mcp__anything__delete", "a_new_tool"])
+			assert.match(refusedReadOnly(name, {}) ?? "", /read-only/);
+		assert.equal(refusedReadOnly("memory", { command: "view" }), undefined);
+		assert.match(refusedReadOnly("memory", { command: "create" }) ?? "", /read-only/);
+	});
+	it("takes no option where git and gh take a revision or a path", () => {
+		assert.throws(() => readArgs("log", "--output=/tmp/x", undefined), /no revision/);
+		assert.throws(() => readArgs("pr", "1; rm -rf /", undefined), /number or its address/);
+		assert.deepEqual(readArgs("pr-diff", "12", undefined), ["gh", "pr", "diff", "12"]);
+		assert.deepEqual(readArgs("diff", "main...x", "-p").slice(-3), ["main...x", "--", "./-p"]);
+	});
+});
+
+describe("an answer to questions", () => {
+	const questions = [
+		{ question: "Which port?", options: [{ label: "80" }, { label: "81" }] },
+		{ question: "Which checks?", options: [{ label: "tests" }, { label: "lint" }], several: true },
+		{ question: "Ship today?", options: [{ label: "Yes", recommended: true }, { label: "No" }] },
+	];
+	it("says what was picked and written, and what was left open: never a recommendation as a yes", () => {
+		const picks = [
+			{ picked: [1], own: "" },
+			{ picked: [0, 1], own: " and types " },
+		];
+		assert.equal(
+			answerText(questions, picks),
+			"Which port?\n- 81\n\nWhich checks?\n- tests\n- lint\n- and types\n\nShip today?\n- (not answered)",
+		);
 	});
 });

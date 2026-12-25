@@ -3,7 +3,14 @@
 
 import { defineFacet, Pi, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { CallSplitIcon, pageHold, requestForm, thingPage, workspaceView } from "@earendil-works/pi-roam/v1/web";
+import {
+	CallSplitIcon,
+	ForumIcon,
+	pageHold,
+	requestForm,
+	thingPage,
+	workspaceView,
+} from "@earendil-works/pi-roam/v1/web";
 import {
 	composerPart,
 	entryRenderer,
@@ -17,6 +24,8 @@ import { NEW_SPACE_READ, NewSpace } from "./new-space.tsx";
 import { Overview, overviewRoute } from "./overview.tsx";
 import { OverviewPane } from "./own.web.ts";
 import { spacesPlugin } from "./plugin.ts";
+import { QuestionsAsked } from "./questions.ts";
+import { QuestionsForm } from "./questions-form.tsx";
 import { SpaceButton } from "./space-button.tsx";
 import { SpaceKindSettings } from "./space-settings.tsx";
 import { StartSwap, StartSwitch } from "./start-switch.tsx";
@@ -61,6 +70,18 @@ export default defineFacet((_host, self) => {
 	});
 	entryRenderer(self, Report, ReportRow);
 	toolCard(self, START_TOOL, startCard);
+	requestForm(self, QuestionsAsked, QuestionsForm, {
+		title: messages.message("questionsTitle"),
+		icon: ForumIcon,
+		// The form says each question over its options: not said twice.
+		description: () => null,
+		// What is picked stays while the request is read again.
+		keepDraft: true,
+	});
+	toolCard(self, "ask_person", {
+		describe: () => ({ kind: "agent", verb: messages.message("cardAsked") }),
+		summary: (count, place) => ({ message: messages.message("cardAskedTimes", count, place), count }),
+	});
 	requestForm(self, MessageApproval, MessageForm, {
 		title: messages.message("approvalTitle"),
 		icon: CallSplitIcon,

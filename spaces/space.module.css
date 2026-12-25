@@ -251,3 +251,47 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
+.question {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.question legend {
+	padding: 0;
+	padding-block-end: var(--semantic-dimension-space-padding-small);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.option {
+	display: flex;
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-small);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	cursor: pointer;
+}
+
+.option:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.option[data-picked] {
+	border-color: var(--semantic-color-border-primary);
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.question:disabled .option {
+	cursor: default;
+}
+
+.optionNote {
+	display: block;
+	color: var(--semantic-color-text-secondary);
+}

@@ -35,6 +35,7 @@ export const INSTRUCTIONS_MAX = 16_000;
 export const GOAL_MAX = 500;
 export const TITLE_MAX = 100;
 export const TASK_MAX = 50_000;
+export const NEXT_MAX = 2000;
 
 /** The start screen that makes a Space, at the place it is made in. */
 export const NewSpaceView = spacesPlugin.view("new");
@@ -182,10 +183,26 @@ export const SpaceKind = spacesPlugin.thing("space", {
 		readFile: method(obj({ path: str({ min: 1, max: 4096 }) }), obj({ text: str(), cut: bool() })),
 		// Its agent's.
 		startThread: method(
-			obj({ ...NewThread, model: opt(ModelChoice), worktree: opt(bool()), base: opt(str({ max: 200 })) }),
+			obj({
+				...NewThread,
+				model: opt(ModelChoice),
+				worktree: opt(bool()),
+				base: opt(str({ max: 200 })),
+				/** What the Space does once it reports; left out, the report only shows. */
+				next: opt(str({ max: NEXT_MAX })),
+				/** It may look and report, and change nothing. */
+				readOnly: opt(bool()),
+			}),
 			StartedThread,
 		),
-		messageThread: method(obj({ thread: SessionId, message: str({ min: 1, max: TASK_MAX }), call: str() })),
+		messageThread: method(
+			obj({
+				thread: SessionId,
+				message: str({ min: 1, max: TASK_MAX }),
+				call: str(),
+				next: opt(str({ max: NEXT_MAX })),
+			}),
+		),
 		readThread: method(
 			obj({ thread: SessionId }),
 			obj({ info: ListedThread, answers: arr(obj({ text: str(), at: EpochMs })) }),
@@ -283,11 +300,13 @@ export const ThreadKind = spacesPlugin.thing("thread", {
 		instructions: str(),
 		filesFolder: str(),
 		branch: str(),
+		/** Whether it may only look. */
+		readOnly: bool(),
 	},
 	ticks: {
 		read: {
 			label: messages.message("tickThread"),
-			gives: ["space", "goal", "instructions", "filesFolder", "branch"],
+			gives: ["space", "goal", "instructions", "filesFolder", "branch", "readOnly"],
 			atLeast: viewer,
 		},
 	},
