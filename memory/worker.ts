@@ -3,13 +3,17 @@
 // off, nothing of it is left: no tool, no section.
 
 import { defineFacet, reportError, withTicks } from "@earendil-works/pi-roam/v1";
-import { againWhen, type HarnessPart, thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
+import { againWhen, type HarnessPart, thingHarness, thingTools } from "@earendil-works/pi-roam/v1/worker/harness";
 import { type MemoryId, MemoryKind } from "./contract.ts";
 import { PlaceMemory } from "./place-memory.ts";
 import { type Held, memorySections } from "./sections.ts";
-import { memoryTool } from "./tool.ts";
+import { memoryTool, placeTool } from "./tool.ts";
 
 export default defineFacet((_host, self) => {
+	thingTools(self, MemoryKind, {
+		description: "Memories of other places you are Admin in (your own place's is the `memory` tool's).",
+		tools: () => [placeTool()],
+	});
 	const place = new PlaceMemory();
 	/** What the memory last held gives, made once for it: a part called again installs nothing new. */
 	let made:

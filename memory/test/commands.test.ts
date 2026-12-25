@@ -232,16 +232,23 @@ describe("the index", () => {
 
 it("stamps a file with frontmatter: when it was written, and once where it is from", () => {
 	const file = "---\nname: a\nmetadata:\n  type: user\n---\nText\n";
-	const first = stamped(file, { modified: "2026-01-01T00:00:00.000Z", session: "s1" });
+	const first = stamped(file, { modified: "2026-01-01T00:00:00.000Z", session: "s1", created: true });
 	assert.equal(
 		first,
 		"---\nname: a\nmetadata:\n  type: user\n  originSessionId: s1\n  modified: 2026-01-01T00:00:00.000Z\n---\nText\n",
 	);
-	const second = stamped(first, { modified: "2026-02-01T00:00:00.000Z", session: "s2" });
+	const second = stamped(first, { modified: "2026-02-01T00:00:00.000Z", session: "s2", created: false });
 	assert.equal(second, first.replace("2026-01", "2026-02"));
-	const flat = stamped("---\ntype: user\n---\n", { modified: "now", session: undefined });
+	assert.equal(
+		stamped(first, { modified: "2026-03-01", session: "s3", created: true }),
+		first,
+		"taken over as it was",
+	);
+	const old = "---\nname: a\nmodified: 2025-01-01\n---\nText";
+	assert.equal(stamped(old, { modified: "2026-03-01", session: "s3", created: true }), old);
+	const flat = stamped("---\ntype: user\n---\n", { modified: "now", session: undefined, created: true });
 	assert.equal(flat, "---\ntype: user\nmodified: now\n---\n");
-	assert.equal(stamped("No frontmatter", { modified: "now", session: "s1" }), "No frontmatter");
+	assert.equal(stamped("No frontmatter", { modified: "now", session: "s1", created: true }), "No frontmatter");
 });
 
 it("tells a secret from a note about one", () => {

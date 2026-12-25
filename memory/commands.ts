@@ -30,15 +30,19 @@ export type MemoryFiles = {
 	drop(path: string): void;
 };
 
-/** Runs `command` on `files`; `stamp` marks a topic file's text as written now. */
-export async function run(files: MemoryFiles, command: MemoryCommand, stamp: (text: string) => string): Promise<Reply> {
+/** Runs `command` on `files`; `stamp` marks a topic file's text as written now (`created`: by a `create`). */
+export async function run(
+	files: MemoryFiles,
+	command: MemoryCommand,
+	stamp: (text: string, created: boolean) => string,
+): Promise<Reply> {
 	const typed = command.command === "rename" ? command.old_path : command.path;
 	const checked = checkedPath(typed);
 	if (checked.kind === "refused") return failed(checked.why);
 	const { path } = checked;
 	/** Writes `text` at `at`, refused past the bounds or with a secret; answers `done`, with the index's report. */
 	const write = (at: string, text: string, done: string): Reply => {
-		const next = at === INDEX ? text : stamp(text);
+		const next = at === INDEX ? text : stamp(text, command.command === "create");
 		const why = refusal(next);
 		if (why !== undefined) return failed(why);
 		files.put(at, next);

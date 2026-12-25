@@ -29,6 +29,10 @@ another plugin's kind of workspace) and shows there as **Memory**: read, edit an
 One tool, `memory`, offered to the model directly: `{ command, path, ... }` with the commands `view`, `create`,
 `str_replace`, `insert`, `delete` and `rename`.
 
+Scripts of an agent that is Admin in another place reach that place's memory with
+`vojtech__memory__memory__run({ workspace, command, ... })`: to bring notes in from elsewhere, such as Claude Code's own
+(`~/.claude/projects/<project>/memory`). Everyone else is refused.
+
 A memory is one file about one thing, beginning with frontmatter, and one line in the index:
 
 ```markdown
@@ -40,7 +44,8 @@ metadata:
 ---
 ```
 
-`type` is `user`, `feedback`, `project` or `reference`. The plugin adds `modified` (each write) and `originSessionId`.
+`type` is `user`, `feedback`, `project` or `reference`. The plugin adds `modified` (each write; a new file that
+has one keeps it) and `originSessionId`.
 
 ## What mirrors what
 
@@ -71,7 +76,7 @@ What differs, and why:
 - **The switch is per project** (and per session), with no account-wide one; for that, turn the plugin off.
 - **`view` shows no images**, and nothing expires or is tidied in the background, as Claude's chat memory does: agents
   and people keep it in order.
-- **Never from Claude's own memory:** nothing is read from or written to `~/.claude`.
+- **Not synced with Claude's own memory:** the plugin never reads or writes `~/.claude`.
 
 ## Develop
 

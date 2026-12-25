@@ -134,7 +134,9 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			run: ({ memory, command, session }, ctx) =>
 				self.tx((tx) => {
 					const modified = new Date(epochNow()).toISOString();
-					return run(filesIn(tx, memory), command, (text) => stamped(text, { modified, session }));
+					return run(filesIn(tx, memory), command, (text, created) =>
+						stamped(text, { modified, session, created }),
+					);
 				}, ctx),
 			read: ({ memory, path }, ctx) =>
 				self.tx(async (tx) => {

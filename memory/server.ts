@@ -9,18 +9,20 @@ import {
 	constant,
 	defineFacet,
 	deny,
+	forbidden,
 	invalid,
 	NO_TIME,
 	type PiRoamPrincipal,
 	type SessionId,
 	until,
 	Workspace,
+	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { callerKey, makeThing, ServerRuntime, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { FILES_MAX } from "./commands.ts";
 import { type MemoryId, MemoryKind } from "./contract.ts";
 import { loadedIndex } from "./index-file.ts";
-import { SessionMemory } from "./own.ts";
+import { PlaceMemories, SessionMemory } from "./own.ts";
 import { INDEX } from "./paths.ts";
 import { memoryPlugin } from "./plugin.ts";
 import { MemoryStore, serveStore } from "./store.ts";
@@ -83,38 +85,58 @@ export default defineFacet((host) => {
 				ensure: (_args, ctx) => runtime.value.host.root((root) => ensured(session, root), ctx),
 			};
 		},
-		{
-			admit: (_params, principal: PiRoamPrincipal) =>
-				constant(
-					principal.kind === "worker"
-						? allow({ session: principal.session })
-						: deny("memory: a session's agents only"),
-				),
+		{ admit: workerOnly },
+	);
+	host.serve(
+		PlaceMemories,
+		(_params, _principal, { session }, self) => {
+			const runtime = self.registry(ServerRuntime);
+			return {
+				ensure: ({ workspace }, ctx) =>
+					runtime.value.host.root(async (root) => {
+						if (!(await adminAt(session, workspace, root)))
+							throw forbidden(`memory: making one in ${workspace} needs Admin there (${ROLE_FIX})`);
+						return { memory: await memoryIn(workspace, root) };
+					}, ctx),
+			};
 		},
+		{ admit: workerOnly },
 	);
 });
 
+/** Admits a session's worker with its session, nobody else. */
+function workerOnly(_params: object, principal: PiRoamPrincipal) {
+	return constant(
+		principal.kind === "worker" ? allow({ session: principal.session }) : deny("memory: a session's agents only"),
+	);
+}
+
+/** What an agent without the role is told to do. */
+const ROLE_FIX = "pi__things__workspace__ask_elevation asks for it";
+
+/** Whether `session`'s agents are Admin at `workspace` now: Share is Admin's alone. */
+async function adminAt(session: SessionId, workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>): Promise<boolean> {
+	const things = await ctx.get(Things, {});
+	const at = { workspace, thing: workspace, callerKey: callerKey({ kind: "worker", session }) };
+	return (await things.answerOf(at, ctx))?.ticks.includes("share") === true;
+}
+
 /**
- * The memory of the place right above `session`, made when it has none. Its id comes from the place's (`key`), so any
- * number of sessions starting at once find or make the same one, and a deleted one comes back empty.
+ * The memory of place `workspace`, made when it has none. Its id comes from the place's (`key`), so any number of
+ * sessions starting at once find or make the same one, and a deleted one comes back empty.
  */
+async function memoryIn(workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>): Promise<MemoryId> {
+	const by = { kind: "plugin", plugin: memoryPlugin.name } as const;
+	const made = { workspace, name: "Memory", input: {}, key: workspace, by };
+	return (await makeThing(await ctx.get(Things, {}), MemoryKind, made, ctx)).thing;
+}
+
+/** The memory of the place right above `session` (`memoryIn`), and whether its agents have it. */
 async function ensured(session: SessionId, ctx: Ctx<PiRoamPrincipal>): Promise<{ memory: MemoryId; given: boolean }> {
 	const { parent } = await until((await ctx.get(Workspace, { workspace: session })).info, () => true, ctx);
 	if (parent === null) throw invalid("args", `memory: ${session} has no place above it`);
-	const things = await ctx.get(Things, {});
-	const { thing: memory } = await makeThing(
-		things,
-		MemoryKind,
-		{
-			workspace: parent,
-			name: "Memory",
-			input: {},
-			key: parent,
-			by: { kind: "plugin", plugin: memoryPlugin.name },
-		},
-		ctx,
-	);
-	const answer = await things.answerOf(
+	const memory = await memoryIn(parent, ctx);
+	const answer = await (await ctx.get(Things, {})).answerOf(
 		{ workspace: session, thing: memory, callerKey: callerKey({ kind: "worker", session }) },
 		ctx,
 	);

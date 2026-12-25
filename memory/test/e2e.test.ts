@@ -140,6 +140,27 @@ it("leaves out a session it is disabled for, without keeping it waiting", async 
 	assert.match(await asked(await session(project, ["Hello."]), "Hello."), /the note/);
 });
 
+it("brings notes into another place's memory only as its Admin", async () => {
+	const note = "---\nname: old\nmodified: 2025-01-01\n---\nAn old note.";
+	const code = `return await tools.vojtech__memory__memory__run({ workspace: ${JSON.stringify(place)},
+		command: "create", path: "/memories/old.md", file_text: ${JSON.stringify(note)} }).catch((error) => String(error));`;
+	const one = await session(project, [
+		callAnswer("codemode", { code }),
+		"Tried.",
+		callAnswer("codemode", { code }),
+		"Done.",
+	]);
+	assert.match(await asked(one, "Tried."), /needs Admin there/);
+	await asOwner(async (ctx) => {
+		const share = withTicks(await ctx.get(Workspace, { workspace: place }), "share")!;
+		await share.setRole({ party: { kind: "agent", session: one }, role: "admin" }, ctx);
+	});
+	assert.match(await asked(one, "Done."), /File created successfully at: \/memories\/old\.md/);
+	await memoryOf(place, async (memory, ctx) => {
+		assert.equal((await memory.readFile({ path: "/memories/old.md" }, ctx))!.text, note);
+	});
+});
+
 it("keeps the index of a run as it began, and has the next run start from the new one", async () => {
 	const insert = { command: "insert", path: INDEX, insert_line: 0, insert_text: "- the note" } as const;
 	const one = await session(project, [call(insert), "Saved.", "Again."]);
