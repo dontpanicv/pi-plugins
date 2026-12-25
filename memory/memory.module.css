@@ -1,0 +1,101 @@
+/*
+ * A memory's view: its files at the start, the open one beside them; one under the other where the area is narrow.
+ * Elanor's tokens only.
+ */
+
+.view {
+	container-type: inline-size;
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: stretch;
+	gap: var(--semantic-dimension-space-gap-large);
+	min-block-size: 0;
+	overflow: auto;
+}
+
+.side {
+	display: flex;
+	flex: 1 1 240px;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.files {
+	display: flex;
+	flex-direction: column;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 40px;
+	padding-inline: var(--semantic-dimension-space-gap-small);
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.row:hover,
+.row[aria-current="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.name {
+	flex: 1;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.size,
+.note {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.open {
+	display: flex;
+	flex: 3 1 380px;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.head {
+	display: flex;
+	flex-direction: column;
+}
+
+.title {
+	overflow-wrap: anywhere;
+}
+
+.editor {
+	flex: 1;
+	inline-size: 100%;
+	min-block-size: 320px;
+}
+
+.text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.acts {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.gap {
+	flex: 1;
+}
