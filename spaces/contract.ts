@@ -27,6 +27,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { ModelChoiceOrNull } from "@earendil-works/pi-roam/v1/sessions";
+import { GROUPS } from "./groups.ts";
 import { messages } from "./messages.ts";
 import { spacesPlugin } from "./plugin.ts";
 
@@ -312,13 +313,16 @@ export const ThreadKind = spacesPlugin.thing("thread", {
 	},
 });
 
-/** Makes a session a Space, for a person who may edit that session; one that is a Space already stays as it is. */
+/** A person's Spaces, and making a session one: for who may edit it; one that is a Space already stays as it is. */
 export const Spaces = spacesPlugin.remote("spaces", {
 	version: 1,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({ person: PersonId }),
-	state: {},
+	state: {
+		/** The person's own Spaces with their threads, for the sidebar. */
+		graph: arr(obj({ session: SessionId, threads: arr(obj({ thread: SessionId, group: oneOf(...GROUPS) })) })),
+	},
 	methods: { open: method(obj({ session: SessionId })) },
 });
 

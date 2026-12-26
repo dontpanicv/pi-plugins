@@ -33,6 +33,15 @@ function InSession({ session }: { readonly session: Session }) {
 	return space.kind === "none" ? <ToSpace session={session} /> : null;
 }
 
+/** The buttons' icon, standing on their words' baseline, as the footer lines up its parts. */
+function ButtonIcon() {
+	return (
+		<span className={styles.buttonIcon}>
+			<CallSplitIcon />
+		</span>
+	);
+}
+
 /** Whether a thread waits on the person. */
 function waits(threads: Parameters<typeof grouped>[0]): boolean {
 	return grouped(threads).get("waiting")!.length > 0;
@@ -53,7 +62,7 @@ function OverviewButton({ session, waiting }: { readonly session: Session; reado
 		<Button
 			data-space-button=""
 			hierarchy="tertiary"
-			iconStart={<CallSplitIcon />}
+			iconStart={<ButtonIcon />}
 			onClick={() => side.open(OverviewPane)}
 		>
 			{t("overview")}
@@ -78,7 +87,7 @@ function ToSpace({ session }: { readonly session: Session }) {
 		<Button
 			data-space-of-thread=""
 			hierarchy="tertiary"
-			iconStart={<CallSplitIcon />}
+			iconStart={<ButtonIcon />}
 			onClick={() => links.open({ kind: "workspace", workspace: sessionOf(space.session) })}
 		>
 			{t("openSpace")}

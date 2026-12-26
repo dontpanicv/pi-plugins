@@ -31,7 +31,7 @@ import {
 	testModelProvider,
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
-import { type PullRequest, SpaceKind, Spaces } from "../contract.ts";
+import { type PullRequest, type SpaceId, SpaceKind, Spaces } from "../contract.ts";
 import { Engine } from "../engine.ts";
 import { spaceHome } from "../git.ts";
 import type { Question } from "../questions.ts";
@@ -126,8 +126,24 @@ async function walk(page: OpenedPage): Promise<void> {
 		await browser.colorScheme(scheme);
 		await page.open(`/w/${pi}/${home}/${space}${app}`);
 		await shown("[data-space-thread]");
+		await shown("[data-space-graph]");
 		await shot(`space-${scheme}`);
 	}
+	// In the sidebar the Space stands before its threads, and the session that isn't its stays unmarked.
+	const rows = await browser.evaluate<string[]>(
+		`[...document.querySelector('[data-coding-item="${space}"]').parentElement.children].sort((a, b) => a.style.order - b.style.order).map((row) => (row.dataset.spaceRow ?? "plain") + " " + row.querySelector("[data-coding-row-name]")?.textContent)`,
+	);
+	const at = rows.indexOf("space Payments latency");
+	assert.deepEqual(
+		rows.slice(at + 1, at + 7).map((row) => row.split(" ")[0]),
+		Array(6).fill("thread"),
+	);
+	assert.ok(rows.includes("plain Explain the retry logic"));
+	// The footer's parts stand on one line.
+	const baselines = await browser.evaluate<number[]>(
+		`(() => { const line = (within, words) => { const walk = document.createTreeWalker(document.querySelector(within), NodeFilter.SHOW_TEXT); let node; while ((node = walk.nextNode())) if (node.data.trim().startsWith(words)) break; const probe = document.createElement("span"); probe.style.cssText = "display:inline-block;width:0;height:0"; const box = document.createElement("span"); node.before(box); box.append(node, probe); const y = probe.getBoundingClientRect().bottom; box.before(node); box.remove(); return y; }; return [line("[data-space-button]", "Overview"), line("[data-composer-footer] [data-providers-model-trigger]", "faux")]; })()`,
+	);
+	assert.ok(Math.abs(baselines[0]! - baselines[1]!) < 0.6, `the footer's baselines: ${baselines.join(", ")}`);
 	await browser.colorScheme("light");
 	for (const name of ["Context", "Scheduled", "Settings"]) {
 		await press("[data-space-overview]", name);
@@ -166,6 +182,12 @@ async function walk(page: OpenedPage): Promise<void> {
 	await page.open(`/w/${pi}/${home}/${space}${app}`);
 	await shown("[data-space-button]");
 	await shot("phone");
+	await browser.click("[data-coding-rail-open]");
+	await shown("[data-coding-item-of] [data-coding-row]");
+	await shown('[data-space-row="thread"]');
+	await shot("phone-drawer");
+	await page.open(`/w/${pi}/${home}/${space}${app}`);
+	await shown("[data-space-button]");
 	await browser.click("[data-space-button]");
 	await shown("[data-space-thread]");
 	await shot("phone-overview");
@@ -217,7 +239,7 @@ async function seed({ server, as }: OpenedPage) {
 		"Resetting payments-staging-2 and checking migrations.",
 	]);
 	const by = { kind: "person", person: as.person } as const;
-	const { home, session } = await server.host.root(async (ctx) => {
+	const { home, session, atRoot } = await server.host.root(async (ctx) => {
 		const things = await ctx.get(Things, {});
 		const input = { folder: ids.folder(folder), model: lead };
 		const { workspace: home } = await makeWorkspace(
@@ -231,14 +253,25 @@ async function seed({ server, as }: OpenedPage) {
 				(await makeWorkspace(things, SessionWorkspace, { workspace: home, name, input: {}, by }, ctx)).workspace,
 			);
 		await make("Explain the retry logic");
-		return { home, session: await make("Payments latency") };
+		const rooted = { workspace: pi, name: "Plan the holidays", input: { model: worker }, by };
+		const atRoot = sessionOf((await makeWorkspace(things, SessionWorkspace, rooted, ctx)).workspace);
+		await makeWorkspace(things, SessionWorkspace, { ...rooted, name: "A session at the top" }, ctx);
+		return { home, session: await make("Payments latency"), atRoot };
 	}, context);
-	const space = await (await server.client(as, context)).root(async (ctx) => {
-		await (await ctx.get(Spaces, {})).open({ session }, ctx);
-		const things = await ctx.get(ThingsList, { workspace: session, kind: SpaceKind.name, from: "" });
-		const { rows } = await until(things.list, (list) => list.rows.length > 0, within("the Space", ctx));
-		return idOf(SpaceKind, rows[0]!)!;
-	}, context);
+	const [space, top] = (await (
+		await server.client(as, context)
+	).root(
+		(ctx) =>
+			Promise.all(
+				[session, atRoot].map(async (one) => {
+					await (await ctx.get(Spaces, {})).open({ session: one }, ctx);
+					const things = await ctx.get(ThingsList, { workspace: one, kind: SpaceKind.name, from: "" });
+					const { rows } = await until(things.list, (list) => list.rows.length > 0, within("the Space", ctx));
+					return idOf(SpaceKind, rows[0]!)!;
+				}),
+			),
+		context,
+	)) as [SpaceId, SpaceId];
 	await server.host.root(async (ctx) => {
 		const engine = await ctx.get(Engine, {});
 		const store = await ctx.get(SpacesStore, {});
@@ -263,6 +296,8 @@ async function seed({ server, as }: OpenedPage) {
 		await store.changeThread({ thread: pool, set: { pr: pr({}) } }, ctx);
 		const more = async (title: string, by: typeof worker) =>
 			(await engine.startThread({ space, title, task: title, startedBy: "space", model: by }, ctx)).thread;
+		for (const title of ["Compare flights", "Find a house"])
+			await engine.startThread({ space: top, title, task: title, startedBy: "space", model: worker }, ctx);
 		const landing = await more("Cache the merchant lookup", worker);
 		const done = await more("Profile the checkout endpoint", worker);
 		await more("Upgrade the Postgres driver", slow);

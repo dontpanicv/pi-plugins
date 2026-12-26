@@ -295,3 +295,22 @@
 	display: block;
 	color: var(--semantic-color-text-secondary);
 }
+
+/* Its box has a line of (no) text, so a row lined up by baselines takes the button's words', not the icon's edge. */
+.buttonIcon {
+	position: relative;
+	display: inline-block;
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+.buttonIcon::before {
+	content: "\200b";
+}
+
+.buttonIcon > svg {
+	position: absolute;
+	inset: 0;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	margin: auto;
+}

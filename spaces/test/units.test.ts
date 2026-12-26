@@ -9,6 +9,7 @@ import { refusedInSpace, refusedReadOnly } from "../guard.ts";
 import { readArgs } from "../look-tools.ts";
 import { spaceSection, threadSection } from "../prompt.ts";
 import { answerText } from "../questions.ts";
+import { arranged } from "../rail-order.ts";
 import { nextRun } from "../times.ts";
 
 const PR: PullRequest = {
@@ -164,5 +165,38 @@ describe("an answer to questions", () => {
 			answerText(questions, picks),
 			"Which port?\n- 81\n\nWhich checks?\n- tests\n- lint\n- and types\n\nShip today?\n- (not answered)",
 		);
+	});
+});
+
+describe("the sidebar's graph", () => {
+	const graph = [
+		{
+			session: "S",
+			threads: [
+				{ thread: "t1", group: "working" },
+				{ thread: "t2", group: "idle" },
+				{ thread: "gone", group: "idle" },
+			],
+		},
+		{ session: "E", threads: [] },
+	] as const;
+	it("puts a Space's threads under it where the first of them stood, and leaves the rest in place", () => {
+		const rows = arranged(["note", "a", "t2", "b", "S", "t1", "E", "place"], graph);
+		assert.deepEqual(
+			rows.map(({ id }) => id),
+			["note", "a", "S", "t2", "t1", "b", "E", "place"],
+		);
+		assert.deepEqual(rows[2]!.mark, { kind: "space", branches: true });
+		assert.deepEqual(rows[3]!.mark, { kind: "thread", group: "idle", last: false });
+		assert.deepEqual(rows[4]!.mark, { kind: "thread", group: "working", last: true });
+		assert.deepEqual(rows[6]!.mark, { kind: "space", branches: false });
+		assert.equal(rows[1]!.mark, undefined);
+	});
+	it("marks a thread whose Space is elsewhere, and changes nothing without Spaces", () => {
+		assert.deepEqual(arranged(["t1", "a"], graph), [
+			{ id: "t1", mark: { kind: "apart", group: "working" } },
+			{ id: "a" },
+		]);
+		assert.deepEqual(arranged(["a", "b"], []), [{ id: "a" }, { id: "b" }]);
 	});
 });

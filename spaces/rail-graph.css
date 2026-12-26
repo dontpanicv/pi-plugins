@@ -1,0 +1,108 @@
+/* A Space and its threads in the sidebar (rail-graph.tsx): a trunk down from the Space's node, a branch to each thread's.
+ * In a project the trunk runs in the gutter under the project's icon, so the Space's name stays in line with the other
+ * sessions'; at the top, where there is no gutter, the rows make one. Pi's rows and Elanor's tokens. */
+
+[data-space-graph] {
+	/* The Tab key goes through the rows as they show, where the browser can. */
+	/* biome-ignore lint/correctness/noUnknownProperty: newer than the linter's list. */
+	reading-flow: flex-visual;
+}
+
+[data-space-row] {
+	--space-line: 1px;
+	--space-node: 9px;
+	--space-row: var(--semantic-dimension-size-medium);
+	--space-ink: color-mix(in srgb, var(--semantic-color-icon-secondary) 70%, transparent);
+	--space-colour: var(--semantic-color-icon-secondary);
+	/* Where a session's name starts, one step further in at the top. */
+	--space-name: calc(var(--rail-row-start) + max(var(--rail-depth, 0), 1) * var(--rail-step));
+	--space-trunk: calc(var(--space-name) - var(--rail-step) + var(--semantic-dimension-size-icon) / 2);
+	--space-branch: calc(var(--space-trunk) + 16px);
+
+	position: relative;
+}
+
+@media (width < 48rem) {
+	[data-space-row] {
+		--space-row: var(--semantic-dimension-size-large);
+	}
+}
+
+:root [data-space-row] :has(> [data-coding-row]) {
+	padding-inline-start: var(--space-name);
+}
+
+:root [data-space-row="thread"] :has(> [data-coding-row]) {
+	padding-inline-start: calc(var(--space-branch) + 14px);
+}
+
+/* The node: a Space's a ring, a thread's a dot. */
+[data-space-row]::after {
+	content: "";
+	position: absolute;
+	inset-block-start: calc((var(--space-row) - var(--space-node)) / 2);
+	inset-inline-start: calc(var(--space-branch) - var(--space-node) / 2);
+	inline-size: var(--space-node);
+	block-size: var(--space-node);
+	border-radius: 50%;
+	background: var(--space-colour);
+	pointer-events: none;
+}
+
+[data-space-row="space"]::after {
+	--space-node: 11px;
+
+	inset-inline-start: calc(var(--space-trunk) - var(--space-node) / 2);
+	box-sizing: border-box;
+	border: 2.5px solid var(--semantic-color-icon-link);
+	background: transparent;
+}
+
+[data-space-row="apart"]::after {
+	inset-inline-start: calc(var(--space-trunk) - var(--space-node) / 2);
+}
+
+/* The branch: from the row's top, round the corner, to the node. */
+[data-space-row="thread"]::before {
+	content: "";
+	position: absolute;
+	box-sizing: border-box;
+	inset-block-start: 0;
+	inset-inline-start: var(--space-trunk);
+	inline-size: calc(var(--space-branch) - var(--space-trunk) - var(--space-node) / 2);
+	block-size: calc((var(--space-row) + var(--space-line)) / 2);
+	border: 0 solid var(--space-ink);
+	border-inline-start-width: var(--space-line);
+	border-block-end-width: var(--space-line);
+	border-end-start-radius: 8px;
+	pointer-events: none;
+}
+
+/* The trunk to the next branch: under a Space's node, and through a thread's whole row, also with its things open. */
+[data-space-row][data-space-goes-on] {
+	background: linear-gradient(var(--space-ink) 0 0) no-repeat var(--space-trunk) 0 / var(--space-line) 100%;
+}
+
+[data-space-row="space"][data-space-goes-on] {
+	background-position-y: calc((var(--space-row) + 11px) / 2);
+}
+
+/* What a thread needs, as the Overview groups it. */
+[data-space-state="waiting"] {
+	--space-colour: var(--semantic-color-icon-negative);
+}
+
+[data-space-state="working"] {
+	--space-colour: var(--semantic-color-icon-information);
+}
+
+[data-space-state="review"],
+[data-space-state="landing"] {
+	--space-colour: var(--semantic-color-icon-positive);
+}
+
+[data-space-state="resolved"]::after {
+	box-sizing: border-box;
+	border: 1.5px solid var(--space-ink);
+	background: transparent;
+}

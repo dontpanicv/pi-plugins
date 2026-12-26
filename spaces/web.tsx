@@ -1,6 +1,7 @@
 // The plugin on the page: the switch on every start screen and the screen that makes a Space, the Overview beside a
 // Space's conversation and the button to it, a Space's rows in the transcript, and its things' Settings.
 
+import "./rail-graph.css";
 import { defineFacet, Pi, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import {
@@ -26,6 +27,7 @@ import { OverviewPane } from "./own.web.ts";
 import { spacesPlugin } from "./plugin.ts";
 import { QuestionsAsked } from "./questions.ts";
 import { QuestionsForm } from "./questions-form.tsx";
+import { RailGraph } from "./rail-graph.tsx";
 import { SpaceButton } from "./space-button.tsx";
 import { SpaceKindSettings } from "./space-settings.tsx";
 import { StartSwap, StartSwitch } from "./start-switch.tsx";
@@ -36,6 +38,7 @@ export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 	composerPart(self, { slot: "below", part: spacesPlugin.id("switch"), component: StartSwitch });
 	pageHold(self, StartSwap);
+	pageHold(self, RailGraph);
 	workspaceView(self, {
 		id: NewSpaceView,
 		title: messages.message("newSpace"),

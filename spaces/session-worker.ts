@@ -11,6 +11,7 @@ import {
 	type SessionId,
 	SessionRequests,
 	SessionRequestWrites,
+	sleep,
 	until,
 } from "@earendil-works/pi-roam/v1";
 import { conversationId, inputAuthor, inputDraft } from "@earendil-works/pi-roam/v1/harness";
@@ -81,11 +82,22 @@ export function answeredAt(newestFirst: readonly EntryRecord[]): number {
 	return message !== undefined && "timestamp" in message ? message.timestamp : 0;
 }
 
+/** How long an answer sent with the form may take to close its own questions, with what was picked. */
+const FORM_MS = 3000;
+
 /** Withdraws the questions raised before `at`: a message since then answered them, whatever it said. */
 export async function closeAnswered(session: SessionId, at: number, ctx: Ctx<PiRoamPrincipal>): Promise<void> {
 	if (at === 0) return;
-	const { rows } = await (await ctx.get(SessionRequests, { session })).page({ closed: false, limit: 100 }, ctx);
-	const writes = await ctx.get(SessionRequestWrites, { session });
-	for (const { request, type, raisedAt } of rows)
-		if (type === QuestionsAsked.name && raisedAt < at) await writes.withdraw({ request }, ctx);
+	const requests = await ctx.get(SessionRequests, { session });
+	for (;;) {
+		const { rows } = await requests.page({ closed: false, limit: 100 }, ctx);
+		const left = rows.filter(({ type, raisedAt }) => type === QuestionsAsked.name && raisedAt < at);
+		if (left.length === 0) return;
+		if (Date.now() - at >= FORM_MS) {
+			const writes = await ctx.get(SessionRequestWrites, { session });
+			for (const { request } of left) await writes.withdraw({ request }, ctx);
+			return;
+		}
+		await sleep(100, ctx);
+	}
 }

@@ -45,6 +45,8 @@ import { spacesPlugin } from "./plugin.ts";
 /** The most threads a Space's list shows, the newest first. */
 const THREADS_SHOWN = 500;
 const SUGGESTIONS_MAX = 30;
+/** The most threads the sidebar draws as branches. */
+const GRAPH_THREADS = 1000;
 const SCHEDULES_MAX = 50;
 
 const SPACE = {
@@ -145,6 +147,14 @@ const Allowed = spacesPlugin.table("allowed", {
 });
 
 const InSpace = obj({ space: SpaceId });
+/** What tells a thread's group. */
+const STANDING = {
+	thread: SessionId,
+	run: Run,
+	asking: bool(),
+	resolvedAt: int(),
+	pr: union([PullRequest, nul()]),
+};
 const DueSchedule = obj({
 	space: SpaceId,
 	schedule: ScheduleId,
@@ -164,6 +174,8 @@ export const SpacesStore = spacesPlugin.local("store", {
 		spaces: arr(SpaceRow),
 		space: queries(SpaceRow, { one: InSpace }),
 		threads: queries(Thread, { of: InSpace }),
+		/** Every thread not archived, the newest first. */
+		everyThread: arr(obj({ space: SpaceId, ...STANDING })),
 		/** The Space a thread is of, and what it may do. */
 		thread: queries(obj({ space: SpaceId, branch: str(), readOnly: bool() }), { one: obj({ thread: SessionId }) }),
 		suggestions: queries(Suggestion, { of: InSpace }),
@@ -336,6 +348,26 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 					],
 				},
 				{ of: threadsOf },
+			),
+			everyThread: self.derive(
+				[
+					self.query(
+						threads,
+						query(Threads)
+							.where((row) => eq(row.archived, false))
+							.orderBy((row) => row.thread, "desc"),
+						GRAPH_THREADS,
+					),
+				],
+				([rows]) =>
+					rows.map(({ space, thread, run, asking, resolvedAt, pr }) => ({
+						space,
+						thread,
+						run,
+						asking,
+						resolvedAt,
+						pr,
+					})),
 			),
 			thread: self.queries(
 				threads,

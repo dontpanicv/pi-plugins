@@ -27,6 +27,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { MessageApproval, type SpaceId, SpaceKind, Spaces, type SuggestionId, ThreadKind } from "./contract.ts";
 import { Engine, LiveSessions, mayEdit, serveEngine } from "./engine.ts";
 import { spaceHome } from "./git.ts";
+import { groupOf } from "./groups.ts";
 import { spacesPlugin } from "./plugin.ts";
 import { QuestionsAsked } from "./questions.ts";
 import { SHOWN, SpacesStore, serveStore } from "./store.ts";
@@ -53,29 +54,44 @@ export default defineFacet((host, self) => {
 function serveSpaces(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(
 		Spaces,
-		(_params, _principal, { person }) => ({
-			open: async ({ session }, ctx) => {
-				if (!(await mayEdit({ kind: "person", person }, session, ctx)))
-					throw forbidden("spaces: making a session a Space needs Editor there");
-				const place = await ctx.get(Workspace, { workspace: session });
-				const { kind } = await until(place.info, () => true, ctx).finally(() => place.release());
-				if (kind !== SessionWorkspace.name) throw invalid("args", "spaces: only a session becomes a Space");
-				const lives = async (Kind: typeof SpaceKind | typeof ThreadKind) => {
-					const own = await ctx.get(ThingsList, { workspace: session, kind: Kind.name, from: "" });
-					const { rows } = await until(own.list, () => true, ctx).finally(() => own.release());
-					return rows.some((row) => row.from === null);
-				};
-				if (await lives(SpaceKind)) return null;
-				if (await lives(ThreadKind)) throw invalid("args", "spaces: a Space's thread is no Space of its own");
-				await makeThing(
-					await ctx.get(Things, {}),
-					SpaceKind,
-					{ workspace: session, name: "Space", input: { owner: person }, by: { kind: "person", person } },
-					ctx,
-				);
-				return null;
-			},
-		}),
+		(_params, _principal, { person }, self) => {
+			const store = self.get(SpacesStore, {});
+			return {
+				graph: self.derive([store.spaces, store.everyThread], ([spaces, threads]) => {
+					const bySpace = Map.groupBy(threads, ({ space }) => space);
+					return spaces
+						.filter(({ owner }) => owner === person)
+						.map(({ space, session }) => ({
+							session,
+							threads: (bySpace.get(space) ?? []).map((row) => ({
+								thread: row.thread,
+								group: groupOf(row, row),
+							})),
+						}));
+				}),
+				open: async ({ session }, ctx) => {
+					if (!(await mayEdit({ kind: "person", person }, session, ctx)))
+						throw forbidden("spaces: making a session a Space needs Editor there");
+					const place = await ctx.get(Workspace, { workspace: session });
+					const { kind } = await until(place.info, () => true, ctx).finally(() => place.release());
+					if (kind !== SessionWorkspace.name) throw invalid("args", "spaces: only a session becomes a Space");
+					const lives = async (Kind: typeof SpaceKind | typeof ThreadKind) => {
+						const own = await ctx.get(ThingsList, { workspace: session, kind: Kind.name, from: "" });
+						const { rows } = await until(own.list, () => true, ctx).finally(() => own.release());
+						return rows.some((row) => row.from === null);
+					};
+					if (await lives(SpaceKind)) return null;
+					if (await lives(ThreadKind)) throw invalid("args", "spaces: a Space's thread is no Space of its own");
+					await makeThing(
+						await ctx.get(Things, {}),
+						SpaceKind,
+						{ workspace: session, name: "Space", input: { owner: person }, by: { kind: "person", person } },
+						ctx,
+					);
+					return null;
+				},
+			};
+		},
 		{
 			admit: (_params, principal) =>
 				constant(

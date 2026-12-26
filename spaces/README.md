@@ -15,8 +15,11 @@ Modelled on [Claude's Projects](https://code.claude.com/docs/en/claude-projects)
 3. Watch the **Overview** beside the conversation. Press a thread to open it there whole: read it, write to it, stop it,
    answer what it asks.
 
-Threads are ordinary sessions in the same project: they show in the sidebar, and you rename, archive and delete them as
-any other. An archived one leaves the Overview. Your other sessions are never touched. A project may have several Spaces.
+In the sidebar, threads stand under their Space as its branches. A thread's dot says what it needs: red waits on you,
+blue works, green has a pull request, grey is idle, hollow is resolved. The group stands where its last touched session
+would.
+
+Threads are ordinary sessions in the same project: you rename, archive and delete them as any other. An archived one leaves the Overview. Your other sessions are never touched. A project may have several Spaces.
 
 A report shows in the conversation as it is. The Space's model runs for one only where it left itself a next step (start
 what builds on it, bring results together, answer what you asked), so most reports cost nothing. It reads the others
@@ -54,7 +57,7 @@ Standing rules go into **Settings, Instructions**, which every thread gets.
 
 ## What differs
 
-- **A Space is in your project, not a project of its own**, and nothing groups its threads in the sidebar.
+- **A Space is in your project, not a project of its own.**
 - **Threads run where your folder is**, not in a cloud: nothing moves while that machine sleeps or Pi is off.
 - **Worktrees only on the machine Pi runs on.** On another machine, or where the folder is no git repository, threads
   share the folder. The Space can also ask for that (`worktree: false`).
@@ -77,6 +80,8 @@ Standing rules go into **Settings, Instructions**, which every thread gets.
 - Pull requests are read with `gh`, as it is signed in on the machine Pi runs on; without it, threads show without them.
 - Worktrees and files are in `~/.pi-spaces/<space>/`.
 - Deleting the Space thing from a session's Things makes it an ordinary session again.
+- The sidebar's graph marks and orders Pi's own rows, found by marks on the page that are no public API. Should an update
+  change them, the sidebar is Pi's plain list. A thread whose Space isn't in the same list shows its dot alone.
 - The switch finds Pi's start block by a mark on the page that is no public API. Should an update of Pi change it, Space
   opens a screen of its own instead.
 
@@ -92,7 +97,7 @@ CHROMIUM_BIN=<a Chromium> npm run preview   # walks through it on a Pi of its ow
 
 `engine.ts` is what a Space does, `server.ts` who may ask for it, `prompt.ts` and `tools.ts` what the agents get,
 `guard.ts` what they may not call,
-`questions-form.tsx` the questions, `start-switch.tsx` and `new-space.tsx` the start screen.
+`questions-form.tsx` the questions, `rail-graph.tsx` the sidebar, `start-switch.tsx` and `new-space.tsx` the start screen.
 
 Quiet reports, read-only threads, the guard and questions in the chat follow ideas of
 [pi-continuo](https://github.com/giuseppeg/pi-continuo) by Giuseppe Gurgone; the code is this plugin's own.
