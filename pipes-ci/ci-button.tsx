@@ -26,11 +26,12 @@ export function CiButton({ where }: ComposerButtonProps) {
 
 function ActionsLink() {
 	const { t } = useMessages(messages);
+	const outcome = useStanding();
 	return (
 		<ButtonLink
 			hierarchy="tertiary"
 			href={`https://github.com/${REPOSITORY}/actions`}
-			iconStart={<Standing />}
+			iconStart={outcome === undefined ? undefined : <OutcomeMark outcome={outcome} />}
 			rel="noreferrer"
 			target="_blank"
 		>
@@ -42,13 +43,14 @@ function ActionsLink() {
 function PaneButton({ session }: { readonly session: string }) {
 	const { t } = useMessages(messages);
 	const side = useSessionSide();
+	const outcome = useStanding();
 	useOpensByItself(session, side);
 	if (side === undefined) return null;
 	return (
 		<Button
 			data-pipes-ci-button=""
 			hierarchy="tertiary"
-			iconStart={<Standing />}
+			iconStart={outcome === undefined ? undefined : <OutcomeMark outcome={outcome} />}
 			onClick={() => side.open(CiPaneToken)}
 		>
 			{t("ci")}
@@ -67,11 +69,10 @@ function useOpensByItself(session: string, side: SessionSide | undefined): void 
 	}, [side, narrow, opened, setOpened]);
 }
 
-/** The mark of how the CI stands. */
-function Standing() {
+/** How the CI stands now; undefined while it isn't known: the button then has no mark, not an empty place for one. */
+function useStanding(): Outcome | undefined {
 	const hold = useHeld(PipesCi, NO_PARAMS, READ);
-	const outcome = hold.kind === "ready" ? standing(hold.held.data.ci.runs) : undefined;
-	return outcome === undefined ? null : <OutcomeMark outcome={outcome} />;
+	return hold.kind === "ready" ? standing(hold.held.data.ci.runs) : undefined;
 }
 
 /** How the CI stands: an active run's outcome while there is one (a running one first), else the newest run's. */
