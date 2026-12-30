@@ -34,5 +34,5 @@ npm run format
 npm run check
 npm test
 npm run test:page
-CHROMIUM_BIN=<a Chromium> [WITH=../glass] npm run preview -- /tmp/limits   # pictures, on a Pi of its own
+CHROMIUM_BIN=<a Chromium> [WITH=<another plugin's folder>] npm run preview -- /tmp/limits   # pictures, on a Pi of its own
 ```

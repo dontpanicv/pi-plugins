@@ -1,6 +1,6 @@
 // Pictures of the row on a Pi of its own (an isolated test server and a headless Chromium) with made-up limits.
 //
-//   CHROMIUM_BIN=<a Chromium> [WITH=../glass] npm run preview [-- <folder>]
+//   CHROMIUM_BIN=<a Chromium> [WITH=<another plugin's folder>] npm run preview [-- <folder>]
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";

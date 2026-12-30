@@ -132,8 +132,6 @@
 	block-size: var(--semantic-dimension-space-padding-small);
 	border-radius: var(--semantic-dimension-radius-full);
 	background: var(--semantic-color-icon-information);
-	/* `--glass-window`: the rail's fill where the Glass plugin is on. */
-	box-shadow: 0 0 0 var(--semantic-dimension-border-width-medium)
-		var(--glass-window, var(--semantic-color-background-canvas));
+	box-shadow: 0 0 0 var(--semantic-dimension-border-width-medium) var(--semantic-color-background-canvas);
 	pointer-events: none;
 }
