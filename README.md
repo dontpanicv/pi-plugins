@@ -2,7 +2,6 @@
 
 | Plugin | What it does |
 | --- | --- |
-| [reminders](reminders/) | Agents wake themselves up later: "wake up in 10 minutes", "check again at 22:00". |
 | [credentials](credentials/) | Agents ask for a password or token in a private form and use it in commands without seeing it. |
 | [limits](limits/) | What is left of the Claude subscription Pi is signed in to, and whether it will last, as thin bars at the foot of the sidebar. |
 | [memory](memory/) | Agents remember across a project's sessions, as Claude does: files under `/memories`, a `MEMORY.md` index every session starts from. |
@@ -11,6 +10,5 @@
 Each folder is a plugin of its own. Clone this repository and install the ones you want into a running Pi:
 
 ```sh
-pi-roam plugin install ./reminders
 pi-roam plugin install ./credentials
 ```
